@@ -1,13 +1,16 @@
 # 🥑 NutriFit AI
 
 [![CI](https://github.com/jarpingdev/nutrifit-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/jarpingdev/nutrifit-ai/actions/workflows/ci.yml)
+[![GitHub Pages](https://img.shields.io/badge/demo-abrir%20app%20en%20vivo-10b981)](https://jarpingdev.github.io/nutrifit-ai/)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-PWA-10b981)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-**NutriFit AI** es una aplicación web progresiva (**PWA**) ligera y minimalista en **Python + FastAPI** con soporte opcional de **Google Gemini Flash (BYOK)** para organizar tu alimentación semanal de supermercado, menús de trabajo, despensa, lista de la compra, rutina de gimnasio de 5 días, hidratación y control de peso.
+👉 **Ábrela directamente sin instalar nada:** **https://jarpingdev.github.io/nutrifit-ai/**
 
-Funciona **al instante sin API key** (usando su catálogo propio de recetas y evaluadores locales) y desbloquea análisis por foto y Coach IA cuando cada usuario introduce su propia clave gratuita de Google Gemini.
+**NutriFit AI** es una aplicación web progresiva (**PWA**) ligera y minimalista que funciona **100% en tu navegador (GitHub Pages)** o en **self-hosted (Python + FastAPI / Docker)** con soporte opcional de **Google Gemini Flash (BYOK)** para organizar tu alimentación semanal de supermercado, menús de trabajo, despensa, lista de la compra, rutina de gimnasio de 5 días, hidratación y control de peso.
+
+Funciona **al instante sin API key** (con datos privados guardados en tu propio dispositivo) y desbloquea análisis por foto y Coach IA cuando cada usuario introduce su propia clave gratuita de Google Gemini.
 
 <p align="center">
   <img src="docs/preview.png" alt="Vista previa de NutriFit AI" width="520" />

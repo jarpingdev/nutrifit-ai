@@ -2,35 +2,35 @@
   "name": "NutriFit AI - Nutrición & Gimnasio",
   "short_name": "NutriFit",
   "description": "Dieta sencilla de supermercado, 5 días de gimnasio, control de agua y Coach IA",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0f172a",
-  "theme_color": "#10b981",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
   "lang": "es",
   "categories": ["health", "fitness", "lifestyle", "food"],
   "icons": [
     {
-      "src": "/static/icon-192.png",
+      "src": "./static/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/static/icon-512.png",
+      "src": "./static/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/static/icon-maskable-192.png",
+      "src": "./static/icon-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/static/icon-maskable-512.png",
+      "src": "./static/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

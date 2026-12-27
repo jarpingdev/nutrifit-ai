@@ -1,15 +1,14 @@
-// NutriFit AI - Service Worker Ultra Rápido (PWA v2)
-const CACHE_NAME = 'nutrifit-cache-v4';
+// NutriFit AI - Service Worker Ultra Rápido (PWA v5 - Compatible con raíz y GitHub Pages)
+const CACHE_NAME = 'nutrifit-cache-v5';
 const CORE_ASSETS = [
-  '/',
-  '/manifest.json',
-  '/favicon.ico',
-  '/apple-touch-icon.png',
-  '/static/icon-192.png',
-  '/static/icon-512.png',
-  '/static/apple-touch-icon.png',
-  '/static/icon-maskable-192.png',
-  '/static/icon-maskable-512.png'
+  './',
+  './manifest.json',
+  './static/js/client-engine.js',
+  './static/icon-192.png',
+  './static/icon-512.png',
+  './static/apple-touch-icon.png',
+  './static/icon-maskable-192.png',
+  './static/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -25,15 +24,9 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null)))
+    )
   );
   self.clients.claim();
 });
@@ -41,7 +34,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // 1. Peticiones de API: Network first con fallback de cache si no hay conexión
+  // No interceptar llamadas externas (ej: Google Gemini API)
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // 1. Peticiones de API: Network-first con fallback de cache
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(
       fetch(event.request)
@@ -52,56 +50,38 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => {
-          return caches.match(event.request);
-        })
+        .catch(() => caches.match(event.request))
     );
     return;
   }
 
-  // 2. Navegación (HTML de la App): Carga instantánea (<50ms) desde caché con actualización en background
+  // 2. Navegación HTML: Network-first con fallback instantáneo a caché
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      caches.match('/').then((cachedShell) => {
-        // Lanzar actualización en segundo plano
-        const networkFetch = fetch(event.request)
-          .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
-              const clone = networkResponse.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put('/', clone));
-            }
-            return networkResponse;
-          })
-          .catch(() => null);
-
-        // Si tenemos el shell precargado en iPhone, responder al instante (cero pantalla en blanco)
-        if (cachedShell) {
-          return cachedShell;
-        }
-
-        // Si es la primera visita, esperar a la red con fallback al root
-        return networkFetch.then((res) => res || caches.match('/'));
-      })
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./', clone));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match('./'))
     );
     return;
   }
 
-  // 3. Recursos estáticos e imágenes: Cache-First con Network Fallback
+  // 3. Recursos estáticos: Cache-first con actualización de red
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+      if (cachedResponse) return cachedResponse;
       return fetch(event.request).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const clone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return networkResponse;
-      }).catch(() => {
-        // Fallback silencioso si falla la red
-        return null;
-      });
+      }).catch(() => null);
     })
   );
 });

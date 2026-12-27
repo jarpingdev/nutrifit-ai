@@ -13,13 +13,13 @@
   <title>NutriFit AI - Nutrición, Gimnasio & Coach IA</title>
 
   <!-- PWA Web App Manifest & Iconos App Móvil -->
-  <link rel="manifest" href="/manifest.json">
-  <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
-  <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./static/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./static/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./static/icon-512.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="./apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 
   <!-- Estilos críticos instantáneos para evitar pantalla blanca al abrir en iPhone -->
   <style>
@@ -2232,11 +2232,12 @@
     </div>
   </div>
 
+  <script src="./static/js/client-engine.js"></script>
   <script>
     // --- PWA (SERVICE WORKER - APP NATIVA & PANTALLA COMPLETA) ---
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
           .then((reg) => {
             console.log('[NutriFit PWA] Service Worker activo:', reg.scope);
           })
