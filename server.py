@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Dict, Any, Tuple
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,6 +22,7 @@ from core.database import (
     get_meal_plan, save_meal_plan,
     get_daily_logs, save_daily_logs,
     get_config, save_config, get_effective_gemini_key,
+    set_request_gemini_key, reset_request_gemini_key, is_byok_only_mode,
     get_pantry,
     get_coach_chat, append_coach_chat_message, clear_coach_chat,
     reset_all_data
@@ -86,22 +87,48 @@ app.add_middleware(
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+MAX_IMAGE_BYTES = int(os.environ.get("MAX_IMAGE_BYTES", str(5 * 1024 * 1024)))
+
+
+@app.middleware("http")
+async def byok_gemini_key_middleware(request: Request, call_next):
+    """Lee la clave BYOK enviada por el usuario en `X-Gemini-Api-Key` solo para esta petición."""
+    header_key = request.headers.get("x-gemini-api-key", "").strip()
+    token = set_request_gemini_key(header_key)
+    try:
+        return await call_next(request)
+    finally:
+        reset_request_gemini_key(token)
+
 
 def _decode_base64_image(image_data: Optional[str], context: str = "imagen") -> Tuple[Optional[bytes], Optional[str]]:
-    """Decodifica una imagen en formato Data URL Base64 de forma segura."""
+    """Decodifica una imagen en formato Data URL Base64 validando tamaño máximo."""
     if not image_data or "," not in image_data:
         return None, None
+    header, encoded = image_data.split(",", 1)
+    # Comprobación rápida antes de decodificar (~4/3 overhead Base64)
+    if len(encoded) > int(MAX_IMAGE_BYTES * 1.4):
+        raise HTTPException(
+            status_code=413,
+            detail=f"La imagen supera el límite máximo permitido ({MAX_IMAGE_BYTES // (1024 * 1024)} MB)."
+        )
     try:
-        header, encoded = image_data.split(",", 1)
         mime_type = None
         if "image/" in header:
             subtype = header.split("image/", 1)[1].split(";", 1)[0].strip()
             if subtype:
                 mime_type = f"image/{subtype}"
-        return base64.b64decode(encoded), mime_type
+        raw = base64.b64decode(encoded)
     except Exception as e:
         logger.warning("Error decodificando %s: %s", context, e)
         return None, None
+
+    if len(raw) > MAX_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"La imagen supera el límite máximo permitido ({MAX_IMAGE_BYTES // (1024 * 1024)} MB)."
+        )
+    return raw, mime_type
 
 
 # --- MODELOS PYDANTIC ---
@@ -272,26 +299,29 @@ def get_user_profile():
     profile = get_profile()
     cfg = get_config()
     has_key = bool(get_effective_gemini_key())
+    byok_only = is_byok_only_mode()
 
     if not profile or "weight" not in profile:
         return {
             "configured": False,
             "profile": None,
             "has_gemini_key": has_key,
+            "byok_only": byok_only,
             "ai_model": cfg.get("ai_model", "gemini-2.5-flash")
         }
     return {
         "configured": True,
         "profile": profile,
         "has_gemini_key": has_key,
+        "byok_only": byok_only,
         "ai_model": cfg.get("ai_model", "gemini-2.5-flash")
     }
 
 
 @app.post("/api/profile")
 def update_user_profile(payload: ProfileRequest):
-    # Guardar API key si viene en la petición
-    if payload.gemini_api_key is not None and payload.gemini_api_key.strip():
+    # Guardar API key en disco solo si NO estamos en modo BYOK_ONLY
+    if not is_byok_only_mode() and payload.gemini_api_key is not None and payload.gemini_api_key.strip():
         cfg = get_config()
         cfg["gemini_api_key"] = payload.gemini_api_key.strip()
         if payload.ai_model:
@@ -835,6 +865,7 @@ def get_app_config():
     return {
         "has_gemini_key": bool(key),
         "masked_key": masked_key,
+        "byok_only": is_byok_only_mode(),
         "ai_model": cfg.get("ai_model", "gemini-2.5-flash"),
         "theme": cfg.get("theme", "auto")
     }
@@ -843,7 +874,7 @@ def get_app_config():
 @app.post("/api/config")
 def update_app_config(payload: ConfigRequest):
     cfg = get_config()
-    if payload.gemini_api_key is not None:
+    if not is_byok_only_mode() and payload.gemini_api_key is not None:
         cfg["gemini_api_key"] = payload.gemini_api_key.strip()
     if payload.ai_model is not None:
         cfg["ai_model"] = payload.ai_model.strip()

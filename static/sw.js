@@ -1,5 +1,5 @@
 // NutriFit AI - Service Worker Ultra Rápido (PWA v2)
-const CACHE_NAME = 'nutrifit-cache-v3';
+const CACHE_NAME = 'nutrifit-cache-v4';
 const CORE_ASSETS = [
   '/',
   '/manifest.json',

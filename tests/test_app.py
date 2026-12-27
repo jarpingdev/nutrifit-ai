@@ -143,3 +143,38 @@ def test_pantry_shopping_and_label_evaluator(client):
 def test_parse_json_response_strips_markdown_fences():
     parsed = _parse_json_response('```json\n{"ok": true, "value": 42}\n```')
     assert parsed == {"ok": True, "value": 42}
+
+
+def test_byok_header_isolated_and_not_persisted(client, monkeypatch):
+    monkeypatch.setenv("BYOK_ONLY", "true")
+    monkeypatch.setenv("GEMINI_API_KEY", "server-secret-key-9999")
+
+    # Sin cabecera BYOK, el servidor NO expone ni usa la clave global
+    r_no_key = client.get("/api/config")
+    assert r_no_key.status_code == 200
+    assert r_no_key.json()["has_gemini_key"] is False
+    assert r_no_key.json()["byok_only"] is True
+
+    # Con cabecera BYOK del usuario, se usa solo para esa petición
+    r_user_key = client.get("/api/config", headers={"X-Gemini-Api-Key": "user-byok-abcd1234"})
+    assert r_user_key.status_code == 200
+    assert r_user_key.json()["has_gemini_key"] is True
+    assert r_user_key.json()["masked_key"] == "user...1234"
+
+    # La petición siguiente sin cabecera vuelve a estar limpia (sin fugas entre usuarios)
+    r_after = client.get("/api/config")
+    assert r_after.json()["has_gemini_key"] is False
+
+    # POST /api/config en modo BYOK_ONLY no guarda la clave en disco
+    client.post("/api/config", json={"gemini_api_key": "should-not-persist"})
+    assert database.get_config().get("gemini_api_key", "") == ""
+
+
+def test_image_upload_size_limit(client, monkeypatch):
+    monkeypatch.setattr(server, "MAX_IMAGE_BYTES", 1024)
+    big_b64 = "A" * 4000
+    resp = client.post(
+        "/api/pantry/scan",
+        json={"text": "", "image_data": f"data:image/png;base64,{big_b64}"},
+    )
+    assert resp.status_code == 413

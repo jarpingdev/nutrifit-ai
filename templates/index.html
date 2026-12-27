@@ -2008,12 +2008,22 @@
 
         <hr style="border: none; border-top: 1px solid var(--card-border); margin: 16px 0;">
 
-        <!-- SECCIÓN API KEY GEMINI FLASH -->
+        <!-- SECCIÓN API KEY GEMINI FLASH (BYOK) -->
         <div class="form-group">
-          <label>🔑 API Key de Google Gemini (AI Studio)</label>
-          <input type="password" id="prof-gemini-key" class="form-control" placeholder="Pega aquí tu API Key de Gemini...">
-          <small style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">
-            Necesario para que el Coach IA y el escáner de fotos de la carta respondan con <b>Gemini Flash</b>.
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="margin-bottom: 0;">API Key de Google Gemini (BYOK)</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size: 11px; color: var(--primary); text-decoration: none; font-weight: 600;">
+              Obtener clave gratis ↗
+            </a>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <input type="password" id="prof-gemini-key" class="form-control" placeholder="Pega aquí tu API Key de Gemini..." autocomplete="off">
+            <button type="button" class="btn-subtle" id="btn-clear-byok-key" onclick="clearByokGeminiKey()" style="display: none; white-space: nowrap;" title="Eliminar clave de este navegador">
+              Borrar
+            </button>
+          </div>
+          <small style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 5px; line-height: 1.4;">
+            Tu clave se guarda <b>solo en este navegador</b> (<code>localStorage</code>) y se envía por cabecera en cada petición. Nunca se guarda en el servidor ni se comparte con otros usuarios.
           </small>
         </div>
 
@@ -2236,6 +2246,34 @@
       });
     }
 
+    // --- BYOK: API KEY EN NAVEGADOR (LOCALSTORAGE) ---
+    const BYOK_STORAGE_KEY = "nutrifit_byok_gemini_key";
+    function getByokGeminiKey() {
+      return (localStorage.getItem(BYOK_STORAGE_KEY) || "").trim();
+    }
+    function setByokGeminiKey(key) {
+      const clean = (key || "").trim();
+      if (clean) localStorage.setItem(BYOK_STORAGE_KEY, clean);
+      else localStorage.removeItem(BYOK_STORAGE_KEY);
+    }
+
+    // Interceptar fetch a /api/* para adjuntar X-Gemini-Api-Key automáticamente
+    const _nativeFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+      const byokKey = getByokGeminiKey();
+      if (byokKey && (url.startsWith("/api/") || url.startsWith(window.location.origin + "/api/"))) {
+        const nextInit = Object.assign({}, init || {});
+        const headers = new Headers(nextInit.headers || (typeof input !== "string" && input && input.headers ? input.headers : undefined));
+        if (!headers.has("X-Gemini-Api-Key")) {
+          headers.set("X-Gemini-Api-Key", byokKey);
+        }
+        nextInit.headers = headers;
+        return _nativeFetch(input, nextInit);
+      }
+      return _nativeFetch(input, init);
+    };
+
     // --- ESTADO GLOBAL ---
     let appProfile = null;
     let appPlan = null;
@@ -2305,14 +2343,33 @@
         document.getElementById("prof-goal").value = appProfile.goal || "fat_loss";
         document.getElementById("prof-loss-kg").value = appProfile.target_loss_kg || "8.0";
       }
+      const keyInput = document.getElementById("prof-gemini-key");
+      const clearBtn = document.getElementById("btn-clear-byok-key");
+      keyInput.value = "";
+      const localKey = getByokGeminiKey();
+      if (clearBtn) clearBtn.style.display = localKey ? "inline-flex" : "none";
       try {
         const res = await fetch("/api/config");
         const cfg = await res.json();
         if (cfg.has_gemini_key) {
-          document.getElementById("prof-gemini-key").placeholder = `Clave configurada (${cfg.masked_key})`;
+          keyInput.placeholder = `Clave activa (${cfg.masked_key})`;
+        } else {
+          keyInput.placeholder = "Pega aquí tu API Key de Gemini...";
         }
       } catch (e) {}
       openModal("modal-profile");
+    }
+
+    async function clearByokGeminiKey() {
+      setByokGeminiKey("");
+      const keyInput = document.getElementById("prof-gemini-key");
+      const clearBtn = document.getElementById("btn-clear-byok-key");
+      if (keyInput) {
+        keyInput.value = "";
+        keyInput.placeholder = "Pega aquí tu API Key de Gemini...";
+      }
+      if (clearBtn) clearBtn.style.display = "none";
+      await updateCoachStatus();
     }
 
     function openWorkMenuModal() {
@@ -2409,6 +2466,10 @@
     async function saveUserProfile(e) {
       e.preventDefault();
       const apiKeyVal = document.getElementById("prof-gemini-key").value.trim();
+      if (apiKeyVal) {
+        setByokGeminiKey(apiKeyVal);
+        document.getElementById("prof-gemini-key").value = "";
+      }
       const payload = {
         weight: parseFloat(document.getElementById("prof-weight").value),
         height: parseFloat(document.getElementById("prof-height").value),
@@ -2417,7 +2478,7 @@
         target_loss_kg: parseFloat(document.getElementById("prof-loss-kg").value || "8.0"),
         target_days: 60,
         sex: "male",
-        gemini_api_key: apiKeyVal || null,
+        gemini_api_key: null,
         ai_model: "gemini-2.5-flash"
       };
 

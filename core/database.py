@@ -2,6 +2,7 @@
 Data persistence and JSON management for NutriFit AI.
 Handles profile, meal plans, workouts, daily tracking, and configuration.
 """
+from contextvars import ContextVar
 import json
 import logging
 import os
@@ -11,6 +12,24 @@ from typing import Dict, Any, List
 from core.timezone_utils import get_spain_now
 
 logger = logging.getLogger(__name__)
+
+# Clave Gemini por petición (BYOK vía cabecera X-Gemini-Api-Key), aislada por contexto async/thread
+_request_gemini_key: ContextVar[str] = ContextVar("request_gemini_key", default="")
+
+
+def set_request_gemini_key(api_key: str):
+    """Establece la clave Gemini del usuario para la petición actual."""
+    return _request_gemini_key.set((api_key or "").strip())
+
+
+def reset_request_gemini_key(token) -> None:
+    """Restaura el contexto de clave Gemini al terminar la petición."""
+    _request_gemini_key.reset(token)
+
+
+def is_byok_only_mode() -> bool:
+    """Si BYOK_ONLY=true, el servidor nunca usa ni guarda una API key global en disco/entorno."""
+    return os.environ.get("BYOK_ONLY", "false").strip().lower() in ("1", "true", "yes")
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
@@ -128,7 +147,17 @@ def save_config(config_data: Dict[str, Any]) -> None:
 
 
 def get_effective_gemini_key() -> str:
-    """Devuelve la API key de Gemini configurada en config.json o en la variable de entorno GEMINI_API_KEY."""
+    """
+    Devuelve la API key de Gemini efectiva para la petición actual:
+    1. Cabecera BYOK del usuario (`X-Gemini-Api-Key`) si viene en la petición.
+    2. Si `BYOK_ONLY=true`, nunca usa claves globales del servidor.
+    3. En modo self-hosted, recurre a `config.json` o a la variable `GEMINI_API_KEY`.
+    """
+    req_key = _request_gemini_key.get("")
+    if req_key:
+        return req_key
+    if is_byok_only_mode():
+        return ""
     cfg = get_config()
     return (cfg.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
 

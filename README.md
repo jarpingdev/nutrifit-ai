@@ -57,15 +57,17 @@ La app quedará disponible en `http://localhost:8501` con persistencia en `./dat
 
 ---
 
-## 🔑 Configuración de Google Gemini (Opcional)
+## 🔑 Configuración de Google Gemini (BYOK — Bring Your Own Key)
 
 Sin API key, NutriFit AI funciona inmediatamente usando su catálogo de recetas y evaluadores locales.
 
-Para activar Gemini Flash (visión para menús/etiquetas/despensa y Coach IA):
-1. Obtén una clave en [Google AI Studio](https://aistudio.google.com/).
-2. Configúrala de cualquiera de estas dos formas:
-   - En la interfaz web: **⚙️ Perfil → Clave API de Google Gemini**.
-   - Por variable de entorno: `GEMINI_API_KEY=tu_clave` (en `.env` o en Docker).
+Para activar **Gemini Flash** (escáner de fotos de menús, despensa, etiquetas y Coach IA) sin exponer nunca la clave del propietario:
+1. Cada usuario obtiene su propia clave gratuita en [Google AI Studio](https://aistudio.google.com/apikey).
+2. En la interfaz web, abre **Perfil → API Key de Google Gemini (BYOK)** y pégala.
+   - La clave se guarda **únicamente en el navegador del usuario** (`localStorage`) y se envía por cabecera HTTP `X-Gemini-Api-Key` en cada petición.
+   - Nunca se escribe en el servidor ni se comparte con otros usuarios.
+3. **Despliegue compartido / público**: define `BYOK_ONLY=true` en `.env` o Docker Compose para garantizar que el servidor **nunca** use ni almacene ninguna clave global en disco o variables de entorno.
+4. *(Opcional en self-hosted personal)*: también puedes definir `GEMINI_API_KEY=tu_clave` en `.env` si `BYOK_ONLY=false`.
 
 ---
 

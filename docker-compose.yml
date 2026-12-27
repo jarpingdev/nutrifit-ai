@@ -12,4 +12,6 @@ services:
       - PYTHONUNBUFFERED=1
       - TZ=Europe/Madrid
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - BYOK_ONLY=${BYOK_ONLY:-false}
+      - MAX_IMAGE_BYTES=${MAX_IMAGE_BYTES:-5242880}
       - CORS_ORIGINS=${CORS_ORIGINS:-*}
