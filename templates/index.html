@@ -1,0 +1,3783 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NutriFit">
+  <meta name="application-name" content="NutriFit">
+  <meta name="msapplication-TileColor" content="#0f172a">
+  <meta name="theme-color" content="#10b981">
+  <title>NutriFit AI - Nutrición, Gimnasio & Coach IA</title>
+
+  <!-- PWA Web App Manifest & Iconos App Móvil -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <!-- Estilos críticos instantáneos para evitar pantalla blanca al abrir en iPhone -->
+  <style>
+    :root { color-scheme: dark light; }
+    html, body {
+      background-color: #090d16;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+    }
+    @media (prefers-color-scheme: light) {
+      html[data-theme="auto"], html[data-theme="auto"] body {
+        background-color: #f8fafc;
+        color: #0f172a;
+      }
+    }
+  </style>
+
+  <!-- Fuentes optimizadas (No bloqueantes de renderizado inicial) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  </noscript>
+  <style>
+    :root {
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-light: rgba(16, 185, 129, 0.12);
+      --primary-border: rgba(16, 185, 129, 0.3);
+      --accent: #3b82f6;
+      --accent-light: rgba(59, 130, 246, 0.12);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 18px rgba(0,0,0,0.08);
+    }
+
+    /* TEMA CLARO */
+    html[data-theme="light"],
+    html[data-theme="auto"] {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --card-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --header-bg: rgba(248, 250, 252, 0.94);
+      --input-bg: #f8fafc;
+      --input-border: #cbd5e1;
+      --chat-coach-bg: #f1f5f9;
+      --chat-coach-text: #0f172a;
+    }
+
+    /* TEMA OSCURO */
+    html[data-theme="dark"] {
+      --bg: #090d16;
+      --card-bg: #131b2e;
+      --card-border: #1e293b;
+      --card-subtle: #1a233a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --nav-bg: rgba(19, 27, 46, 0.94);
+      --header-bg: rgba(9, 13, 22, 0.94);
+      --input-bg: #0f172a;
+      --input-border: #334155;
+      --chat-coach-bg: #1e293b;
+      --chat-coach-text: #f8fafc;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] {
+        --bg: #090d16;
+        --card-bg: #131b2e;
+        --card-border: #1e293b;
+        --card-subtle: #1a233a;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --nav-bg: rgba(19, 27, 46, 0.94);
+        --header-bg: rgba(9, 13, 22, 0.94);
+        --input-bg: #0f172a;
+        --input-border: #334155;
+        --chat-coach-bg: #1e293b;
+        --chat-coach-text: #f8fafc;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px));
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--card-border);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px 16px;
+    }
+    .header-row {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-icon { font-size: 22px; }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-icon {
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.15s ease;
+      user-select: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .btn-icon:hover {
+      border-color: var(--primary);
+      background: var(--card-bg);
+    }
+    .btn-icon:active {
+      transform: scale(0.95);
+    }
+    .btn-pill-profile {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* TAB CONTENT */
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.15s ease-out;
+    }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge-primary {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .badge-accent {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    /* SUMMARY BANNER */
+    .user-summary-card {
+      background: linear-gradient(135deg, var(--card-bg) 0%, var(--card-subtle) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .summary-text h3 {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .summary-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .summary-kpi { text-align: right; }
+    .summary-kpi .val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .summary-kpi .sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* AGUA WIDGET */
+    .water-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .water-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .water-amount {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .water-target {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: var(--card-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #0284c7);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .water-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) auto;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn-water {
+      background: var(--accent-light);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .btn-water:active { transform: scale(0.96); }
+    .btn-water span { font-size: 10px; color: var(--accent); }
+    .btn-water-reset {
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* MEALS - TARJETAS DESPLEGABLES MINIMALISTAS */
+    .meal-card-collapsible {
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      background: var(--card-subtle);
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .meal-card-collapsible:hover {
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .meal-card-collapsible.open {
+      background: var(--card-bg);
+      border-color: var(--primary);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    .meal-card-header {
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .meal-card-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 0;
+    }
+    .meal-icon-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .meal-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.35;
+    }
+    .meal-card-collapsible.open .meal-card-title {
+      white-space: normal;
+    }
+    .meal-card-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .meal-pill-kpi {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+    .meal-card-collapsible.open .meal-pill-kpi {
+      background: var(--card-subtle);
+      color: var(--text);
+    }
+    .accordion-chevron {
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: transform 0.25s ease, color 0.2s ease;
+      display: inline-block;
+      user-select: none;
+      font-weight: 800;
+    }
+    .meal-card-collapsible.open .accordion-chevron {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+    .btn-mini-scan {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-mini-scan:active {
+      transform: scale(0.95);
+    }
+    .meal-card-body {
+      display: none;
+      padding: 0 14px 14px 14px;
+      border-top: 1px solid var(--card-border);
+      animation: fadeInMealCard 0.2s ease-out;
+    }
+    .meal-card-collapsible.open .meal-card-body {
+      display: block;
+    }
+    @keyframes fadeInMealCard {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .meal-macros-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px 0;
+    }
+    .macro-chip {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .macro-chip b {
+      color: var(--text);
+    }
+    .meal-detail-section {
+      margin-top: 10px;
+    }
+    .meal-section-subtitle {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .meal-ingredients {
+      list-style: none;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .meal-ingredients li::before {
+      content: "• ";
+      color: var(--primary);
+      font-weight: bold;
+    }
+    .meal-steps {
+      font-size: 12px;
+      color: var(--text);
+      background: var(--card-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border: 1px solid var(--card-border);
+    }
+    .meal-steps p { margin-bottom: 4px; }
+    .meal-steps p:last-child { margin-bottom: 0; }
+    .meal-tip {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.4;
+      background: var(--primary-light);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--primary-border);
+    }
+    .meal-card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+    }
+    .btn-action-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-action-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-subtle {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .btn-subtle:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .choice-row { margin-bottom: 6px; }
+    .choice-label { font-weight: 800; color: var(--primary); }
+
+    /* FOTO / CÁMARA WIDGET EN MODAL */
+    .photo-capture-grid,
+    .photo-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .btn-photo-action,
+    .btn-photo {
+      background: var(--card-subtle);
+      border: 1.5px dashed var(--accent);
+      color: var(--text);
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      transition: all 0.15s ease;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+    }
+    .btn-photo-action:hover,
+    .btn-photo:hover {
+      background: var(--card-bg);
+      border-color: var(--primary);
+    }
+    .btn-photo-action:active,
+    .btn-photo:active {
+      background: var(--accent-light);
+      transform: scale(0.98);
+    }
+    .btn-photo-action .photo-icon,
+    .btn-photo .photo-icon,
+    .btn-photo-action > span:not(.photo-text):first-child,
+    .btn-photo > span:not(.photo-text):first-child {
+      font-size: 24px;
+      line-height: 1.1;
+      display: block;
+    }
+    .btn-photo-action .photo-text,
+    .btn-photo .photo-text,
+    .btn-photo-action > span:not(.photo-icon):last-child,
+    .btn-photo > span:not(.photo-icon):last-child {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      letter-spacing: -0.2px;
+    }
+    .photo-preview-box {
+      position: relative;
+      margin-bottom: 14px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      background: #000;
+      text-align: center;
+    }
+    .photo-preview-img {
+      max-height: 220px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .btn-remove-photo {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* GIMNASIO */
+    .gym-day-card {
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--card-subtle);
+    }
+    .gym-day-card.completed {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .gym-day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .gym-day-title { font-size: 15px; font-weight: 800; }
+    .gym-day-category {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .cat-musculacion {
+      background: rgba(245, 158, 11, 0.15);
+      color: #d97706;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .cat-cardio {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    .cat-descanso {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+    .gym-exercise-list {
+      list-style: none;
+      font-size: 13px;
+      margin: 10px 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gym-exercise-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .gym-ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gym-ex-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .gym-ex-badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .gym-ex-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .gym-ex-rest {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .gym-ex-tip {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+    }
+    .btn-gym-complete {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-gym-complete.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* BÁSCULA */
+    .scale-kpis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .scale-kpi-card {
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .scale-kpi-card .label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .scale-kpi-card .val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .monday-alert-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(59, 130, 246, 0.12) 100%);
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .monday-alert-icon { font-size: 28px; }
+    .monday-alert-text h4 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .monday-alert-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .weight-input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .weight-input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+    }
+    .weight-input:focus { border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-primary:active { background: var(--primary-dark); }
+    .weight-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+    .entry-date {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .entry-weight { font-size: 15px; font-weight: 800; }
+    .entry-diff {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .diff-down { background: var(--primary-light); color: var(--primary); }
+    .diff-up { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+    /* COACH IA CHAT */
+    .coach-status-banner {
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .coach-chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .coach-chip {
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .coach-chip:active { background: var(--primary-light); border-color: var(--primary); }
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 280px);
+      min-height: 380px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg-bubble {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .msg-coach {
+      align-self: flex-start;
+      background: var(--chat-coach-bg);
+      color: var(--chat-coach-text);
+      border: 1px solid var(--card-border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--card-border);
+      background: var(--header-bg);
+    }
+    .chat-input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--primary); }
+    .btn-send {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* DIAS SELECTOR */
+    .day-chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .day-chip-btn {
+      padding: 8px 14px;
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .day-chip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* BOTTOM NAVIGATION */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--card-border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
+    }
+    .nav-row {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .nav-item {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 2px;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .nav-item .icon { font-size: 18px; }
+    .nav-item.active { color: var(--primary); }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-title { font-size: 18px; font-weight: 800; }
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+    /* PANTRY & SHOPPING */
+    .shop-cat-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 12px 0 6px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .shop-item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .shop-item-row:hover {
+      background: var(--card-bg);
+    }
+    .shop-item-row.checked {
+      opacity: 0.45;
+      text-decoration: line-through;
+      background: transparent;
+    }
+    .shop-check-box {
+      font-size: 14px;
+      color: var(--text-muted);
+      width: 18px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .shop-item-row.checked .shop-check-box {
+      color: var(--primary);
+    }
+    .shop-summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pantry-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .pantry-chip {
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pantry-chip-del {
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .pantry-chip-del:hover {
+      color: var(--danger);
+    }
+    .pantry-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .midnight-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      padding: 12px 18px;
+      border-radius: 12px;
+      z-index: 10000;
+      font-size: 13px;
+      max-width: 90%;
+      animation: slideDownToast 0.3s ease-out;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    /* --- MINI-RACHA SEMANAL (7 PUNTOS COMPACTOS) --- */
+    .week-streak-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .week-streak-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .streak-day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .streak-day-col:hover .streak-bubble {
+      transform: scale(1.06);
+    }
+    .streak-day-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .streak-bubble {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      transition: all 0.2s ease;
+      background: var(--card-subtle);
+      border: 1.5px solid var(--card-border);
+      color: var(--text-muted);
+      position: relative;
+    }
+    .streak-bubble.completed {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+    }
+    .streak-bubble.in_progress {
+      border: 2px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+    .streak-bubble.missed {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.25);
+      color: var(--danger);
+    }
+    .streak-bubble.upcoming {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+    .streak-sub-dots {
+      display: flex;
+      gap: 3px;
+      font-size: 9px;
+      line-height: 1;
+      min-height: 10px;
+    }
+    .streak-detail-tooltip {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-top: 10px;
+      display: none;
+      line-height: 1.4;
+      animation: slideDownToast 0.2s ease-out;
+    }
+
+    /* =========================================================
+       SISTEMA 100% RESPONSIVE DESIGN (MÓVIL, TABLET & DESKTOP)
+       ========================================================= */
+
+    /* 1. Base Fluida & Anti-Overflow */
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    img, video, canvas, svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .today-responsive-grid,
+    .progress-responsive-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .today-left-col,
+    .today-right-col,
+    .progress-left-col,
+    .progress-right-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* 2. Pantallas Ultra Pequeñas (<= 380px: iPhone SE, Androids compactos) */
+    @media (max-width: 380px) {
+      .container {
+        padding: 10px 10px;
+      }
+      .card {
+        padding: 14px 12px;
+        margin-bottom: 12px;
+      }
+      .user-summary-card {
+        padding: 12px 14px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .summary-text h3 {
+        font-size: 14px;
+      }
+      .summary-kpi .val {
+        font-size: 18px;
+      }
+      .water-buttons {
+        grid-template-columns: repeat(3, 1fr) 38px;
+        gap: 5px;
+      }
+      .btn-water {
+        padding: 8px 4px;
+        font-size: 12px;
+      }
+      .btn-water span {
+        font-size: 9px;
+      }
+      .scale-kpis-grid {
+        gap: 6px;
+      }
+      .scale-kpi-card {
+        padding: 8px 4px;
+      }
+      .scale-kpi-card .label {
+        font-size: 9px;
+      }
+      .scale-kpi-card .val {
+        font-size: 15px;
+      }
+      .streak-day-label {
+        font-size: 10px;
+      }
+      .streak-bubble {
+        width: 30px;
+        height: 30px;
+        font-size: 11px;
+      }
+      .nav-item {
+        font-size: 9px;
+        padding: 3px 1px;
+      }
+      .nav-item .icon {
+        font-size: 16px;
+      }
+      .modal-card {
+        padding: 16px 12px;
+        border-radius: 14px;
+      }
+    }
+
+    /* 3. Pantallas Medianas / Tablets (>= 768px: iPad, Galaxy Tab) */
+    @media (min-width: 768px) {
+      .header-row,
+      .container {
+        max-width: 820px;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      .card {
+        padding: 22px;
+        margin-bottom: 20px;
+      }
+      .card-title {
+        font-size: 18px;
+      }
+      .user-summary-card {
+        padding: 20px 24px;
+      }
+      .user-summary-card h3 {
+        font-size: 17px;
+      }
+      .summary-kpi .val {
+        font-size: 24px;
+      }
+      .scale-kpis-grid {
+        gap: 16px;
+      }
+      .scale-kpi-card {
+        padding: 18px 14px;
+      }
+      .scale-kpi-card .val {
+        font-size: 22px;
+      }
+      .streak-bubble {
+        width: 44px;
+        height: 44px;
+        font-size: 15px;
+      }
+      .streak-day-label {
+        font-size: 12px;
+      }
+
+      /* Barra de navegación flotante estilo dock nativo */
+      .bottom-nav {
+        left: 50%;
+        transform: translateX(-50%);
+        right: auto;
+        width: calc(100% - 48px);
+        max-width: 580px;
+        bottom: 20px;
+        border-radius: 28px;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+        padding: 8px 16px;
+      }
+      body {
+        padding-bottom: 110px;
+      }
+      .modal-card {
+        max-width: 540px;
+        padding: 26px;
+      }
+    }
+
+    /* 4. Pantallas Grandes / Portátiles y Ordenadores de Sobremesa (>= 992px) */
+    @media (min-width: 992px) {
+      .header-row,
+      .container {
+        max-width: 1040px;
+      }
+      /* Dashboard a 2 Columnas en Hoy */
+      .today-responsive-grid {
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 20px;
+        align-items: start;
+      }
+      /* Dashboard a 2 Columnas en Progreso */
+      .progress-responsive-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      /* Grid de 2 columnas en lista de días de gimnasio */
+      #gym-days-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .modal-card {
+        max-width: 580px;
+      }
+      .chat-container {
+        height: 520px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-row">
+      <div class="brand">
+        <span class="brand-icon">🥑</span>
+        <span class="brand-name">NutriFit</span>
+      </div>
+      <div class="header-controls">
+        <button class="btn-icon" id="theme-btn" onclick="cycleTheme()" title="Cambiar tema">
+          <span id="theme-icon">🌓</span>
+        </button>
+        <button class="btn-icon" id="profile-btn" onclick="openProfileModal()" title="Mi Perfil y Ajustes">
+          <span>👤</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- 1. TAB: HOY -->
+    <section id="tab-today" class="tab-view active">
+      <div class="user-summary-card">
+        <div class="summary-text">
+          <h3 id="today-goal-title">Objetivo: Pérdida de Grasa</h3>
+          <p id="today-date-text">Lunes • 3 Comidas Sencillas</p>
+        </div>
+        <div class="summary-kpi">
+          <div class="val" id="today-target-cals">-- kcal</div>
+          <div class="sub" id="today-protein-sub">--g proteína</div>
+        </div>
+      </div>
+
+      <div class="today-responsive-grid">
+        <div class="today-left-col">
+          <!-- Ingesta de Agua -->
+          <div class="card">
+            <div class="card-title-row">
+              <span class="card-title">💧 Ingesta de Agua de Hoy</span>
+              <span class="badge badge-accent" id="water-pct-badge">0%</span>
+            </div>
+            <div class="water-box">
+              <div class="water-status">
+                <span class="water-amount" id="water-current-text">0.0 L</span>
+                <span class="water-target" id="water-target-text">Meta: 2.8 L</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="water-progress-fill"></div>
+              </div>
+              <div class="water-buttons">
+                <button class="btn-water" onclick="addWater(250)">
+                  +250 ml
+                  <span>1 vaso</span>
+                </button>
+                <button class="btn-water" onclick="addWater(500)">
+                  +500 ml
+                  <span>1 botella</span>
+                </button>
+                <button class="btn-water" onclick="addWater(1000)">
+                  +1.0 L
+                  <span>1 jarra</span>
+                </button>
+                <button class="btn-water-reset" onclick="resetWater()" title="Reiniciar agua">↺</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comidas de Hoy -->
+          <div class="card">
+            <div class="card-title-row">
+              <span class="card-title" id="today-menu-card-title">🥑 Menú de Hoy (3 Comidas)</span>
+              <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Toca para desplegar</span>
+            </div>
+            <div id="today-meals-container">
+              <p style="font-size: 13px; color: var(--text-muted);">Cargando comidas...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="today-right-col">
+          <!-- Gimnasio de Hoy -->
+          <div class="card">
+            <div class="card-title-row">
+              <span class="card-title">🏋️ Gimnasio de Hoy</span>
+              <span class="badge" id="today-gym-badge">5 días / sem</span>
+            </div>
+            <div id="today-gym-container">
+              <p style="font-size: 13px; color: var(--text-muted);">Cargando entrenamiento...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TAB: MENÚ SEMANAL -->
+    <section id="tab-menu" class="tab-view">
+      <div class="card-title-row" style="margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+        <span class="card-title" style="font-size: 18px;">📅 Plan Semanal</span>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button class="btn-pill-profile" onclick="openPantryModal()" style="background: rgba(245, 158, 11, 0.12); color: #d97706; border-color: rgba(245, 158, 11, 0.3);">
+            <span>🥫 Mi Despensa</span>
+          </button>
+          <button class="btn-pill-profile" onclick="openShoppingModal()">
+            <span>🛒 Lista Compra</span>
+          </button>
+          <button class="btn-pill-profile" onclick="regenerateWeeklyMenuPrompt()" style="background: rgba(59, 130, 246, 0.12); color: #2563eb; border-color: rgba(59, 130, 246, 0.3);">
+            <span>✨ Generar Menú Semana</span>
+          </button>
+        </div>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+        Lunes a viernes: almuerzos de menú de trabajo. Fines de semana: almuerzos caseros con IA. Desayunos y cenas sencillos.
+      </p>
+
+      <div class="day-chips-scroll" id="day-chips-list"></div>
+      <div id="selected-day-meals"></div>
+    </section>
+
+    <!-- 3. TAB: GIMNASIO -->
+    <section id="tab-gym" class="tab-view">
+      <div class="card-title-row" style="margin-bottom: 10px;">
+        <span class="card-title" style="font-size: 18px;">🏋️ Gimnasio (5 Días)</span>
+        <span class="badge badge-primary">3 Fuerza + 2 Cardio</span>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        Intercalamos 3 días de musculación con 2 de cardio para que no sea pesado ni agotador, logrando quemar grasa y tonificar.
+      </p>
+
+      <!-- TARJETA EXPLICATIVA: ¿CÓMO ENTENDER LOS EJERCICIOS? -->
+      <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 16px;">
+        <div style="font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+          <span>💡</span> ¿Cómo entender la rutina? (Ej: «3 x 8 - 10»)
+        </div>
+        <div style="font-size: 12px; color: var(--text); line-height: 1.45;">
+          <p style="margin: 0 0 6px 0;">
+            • <b>Series (3):</b> Número de rondas que haces del ejercicio.<br>
+            • <b>Repeticiones (8 - 10):</b> Veces seguidas que levantas y bajas el peso en cada ronda.<br>
+            • <b>Descanso (~60-90s):</b> Lo que descansas sentado antes de la siguiente ronda.
+          </p>
+          <div style="background: var(--card-bg); padding: 8px 10px; border-radius: 6px; font-size: 11px; color: var(--text-muted);">
+            <b>Ejemplo en Press de Pecho:</b> Haces 10 repeticiones ➔ Descansas 90 seg ➔ Haces 10 repeticiones ➔ Descansas 90 seg ➔ Haces 8 o 10 repeticiones ➔ ¡Listo, completado!
+          </div>
+        </div>
+      </div>
+
+      <div id="gym-days-list"></div>
+    </section>
+
+    <!-- 4. TAB: BÁSCULA -->
+    <section id="tab-scale" class="tab-view">
+      <div class="monday-alert-card" id="monday-banner" style="display: none;">
+        <div class="monday-alert-icon">⚖️</div>
+        <div class="monday-alert-text">
+          <h4>¡Hoy es Lunes: Día Oficial de Báscula!</h4>
+          <p>Pésate en ayunas al levantarte para comprobar tu progreso semanal.</p>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Peso Inicial, Actual y Progreso -->
+      <div class="scale-kpis-grid">
+        <div class="scale-kpi-card">
+          <div class="label">Peso Inicial</div>
+          <div class="val" id="scale-init-weight">-- kg</div>
+        </div>
+        <div class="scale-kpi-card">
+          <div class="label">Peso Actual</div>
+          <div class="val" id="scale-curr-weight">-- kg</div>
+        </div>
+        <div class="scale-kpi-card">
+          <div class="label">Variación Total</div>
+          <div class="val" id="scale-diff-weight" style="color: var(--primary);">-- kg</div>
+        </div>
+      </div>
+
+      <div class="progress-responsive-grid">
+        <div class="progress-left-col">
+          <!-- Mini-Racha Semanal (7 Puntos Compactos L-D) -->
+          <div class="week-streak-card">
+            <div class="card-title-row" style="margin-bottom: 2px;">
+              <span class="card-title" style="font-size: 14px; display: flex; align-items: center; gap: 6px;">
+                <span>⚡</span> Racha Semanal (Hábitos)
+              </span>
+              <span class="badge badge-accent" id="week-streak-badge">0/7 días</span>
+            </div>
+            <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">
+              Cumplimiento diario de agua (💧) y entrenamiento (🏋️). Toca un día para ver detalle.
+            </p>
+            <div class="week-streak-row" id="week-streak-container">
+              <!-- 7 círculos de L a D -->
+            </div>
+            <div id="streak-tooltip-box" class="streak-detail-tooltip"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <span class="card-title">⚖️ Anotar Pesaje de Hoy</span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted);">
+              El peso introducido en tu perfil ya queda registrado como tu peso inicial. Aquí puedes anotar tus nuevos pesajes cada lunes.
+            </p>
+            <div class="weight-input-row">
+              <input type="number" step="0.1" class="weight-input" id="scale-weight-input" placeholder="Ej: 81.5 kg">
+              <button class="btn-primary" onclick="submitWeightLog()">
+                <span>Guardar Peso</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-right-col">
+          <div class="card">
+            <div class="card-title-row">
+              <span class="card-title">📈 Historial de Báscula</span>
+            </div>
+            <div id="weight-history-container">
+              <p style="font-size: 13px; color: var(--text-muted);">Cargando historial...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TAB: COACH IA (GEMINI FLASH) -->
+    <section id="tab-coach" class="tab-view">
+      <div class="coach-status-banner">
+        <div>
+          <span style="font-weight: 800;">🤖 Coach IA NutriFit</span>
+          <div style="font-size: 11px; color: var(--text-muted);" id="coach-model-tag">Gemini Flash Activo</div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span class="badge badge-primary" id="coach-key-status">🟢 Activo</span>
+          <button class="btn-subtle" onclick="clearCoachChatUI()" style="font-size: 11px; padding: 4px 8px;" title="Borrar historial del chat">
+            🗑️ Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="coach-chips-row">
+        <button class="coach-chip" onclick="askQuickCoach('¿Qué alimentos tienen más proteína y son baratos?')">
+          🍗 Proteínas baratas
+        </button>
+        <button class="coach-chip" onclick="askQuickCoach('¿Qué ceno si llego tarde de entrenar y no quiero cocinar?')">
+          🍳 Cena ultra rápida
+        </button>
+        <button class="coach-chip" onclick="askQuickCoach('¿Puedo comer pan integral o arroz en el almuerzo del trabajo?')">
+          🍚 Carbohidratos en el almuerzo
+        </button>
+        <button class="coach-chip" onclick="askQuickCoach('¿Cómo sustituyo el press de banca si noto molestias en el hombro?')">
+          🏋️ Alternativa press hombros
+        </button>
+        <button class="coach-chip" onclick="askQuickCoach('¿A qué ritmo debo hacer los 35 min de cardio para quemar grasa?')">
+          🏃 Intensidad del cardio
+        </button>
+      </div>
+
+      <div class="chat-container">
+        <div class="chat-messages" id="chat-messages-box">
+          <div class="msg-bubble msg-coach">
+            ¡Hola! Soy tu <b>Coach IA</b> impulsado por Gemini Flash. Pregúntame cualquier duda sobre alimentos, qué pedir en el almuerzo del trabajo o cómo adaptar tus ejercicios de gimnasio.
+          </div>
+        </div>
+        <form class="chat-input-bar" onsubmit="handleCoachSubmit(event)">
+          <input type="text" id="coach-user-input" class="chat-input" placeholder="Pregunta sobre comida o ejercicios..." autocomplete="off">
+          <button type="submit" class="btn-send" id="btn-coach-send" title="Enviar">➤</button>
+        </form>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- NAVEGACIÓN INFERIOR (5 TABS) -->
+  <nav class="bottom-nav">
+    <div class="nav-row">
+      <button class="nav-item active" onclick="switchTab('tab-today')">
+        <span class="icon">☀️</span>
+        <span>Hoy</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('tab-menu')">
+        <span class="icon">🥑</span>
+        <span>Menú</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('tab-gym')">
+        <span class="icon">🏋️</span>
+        <span>Gimnasio</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('tab-scale')">
+        <span class="icon">⚖️</span>
+        <span>Báscula</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('tab-coach')">
+        <span class="icon">🤖</span>
+        <span>Coach IA</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: PERFIL, METAS & GEMINI API KEY -->
+  <div class="modal-overlay" id="modal-profile">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ Perfil y Ajustes</h3>
+        <button class="modal-close" onclick="closeModal('modal-profile')">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+        Configura tus datos para calcular tus calorías y tu Gemini API Key para el Coach IA.
+      </p>
+      <form onsubmit="saveUserProfile(event)">
+        <div class="form-group">
+          <label>Peso Inicial / Actual (kg)</label>
+          <input type="number" step="0.1" id="prof-weight" class="form-control" required placeholder="Ej: 82.0">
+          <small style="font-size: 11px; color: var(--text-muted);">Quedará automáticamente registrado como tu peso inicial en la báscula.</small>
+        </div>
+        <div class="form-group">
+          <label>Altura (cm)</label>
+          <input type="number" id="prof-height" class="form-control" required placeholder="Ej: 178">
+        </div>
+        <div class="form-group">
+          <label>Edad (años)</label>
+          <input type="number" id="prof-age" class="form-control" required placeholder="Ej: 32">
+        </div>
+        <div class="form-group">
+          <label>Meta u Objetivo</label>
+          <select id="prof-goal" class="form-control">
+            <option value="fat_loss">🔥 Perder grasa / Definición (Déficit)</option>
+            <option value="maintenance">⚖️ Mantenimiento de peso</option>
+            <option value="muscle_gain">💪 Ganar masa muscular</option>
+          </select>
+        </div>
+        <div class="form-group" id="group-target-loss">
+          <label>Kilos objetivo a perder</label>
+          <input type="number" step="0.5" id="prof-loss-kg" class="form-control" value="8.0">
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--card-border); margin: 16px 0;">
+
+        <!-- SECCIÓN API KEY GEMINI FLASH -->
+        <div class="form-group">
+          <label>🔑 API Key de Google Gemini (AI Studio)</label>
+          <input type="password" id="prof-gemini-key" class="form-control" placeholder="Pega aquí tu API Key de Gemini...">
+          <small style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">
+            Necesario para que el Coach IA y el escáner de fotos de la carta respondan con <b>Gemini Flash</b>.
+          </small>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+          Guardar Configuración
+        </button>
+      </form>
+
+      <!-- SECCIÓN RESETEAR TODOS LOS DATOS (EMPEZAR DESDE CERO) -->
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px dashed rgba(239, 68, 68, 0.4);">
+        <div style="font-size: 12px; font-weight: 800; color: #ef4444; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+          ⚠️ Gestión de Datos / Empezar de Cero
+        </div>
+        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4;">
+          Tus datos (menús, despensa, lista de la compra, registros de entrenamiento, historial de báscula y chat) se mantienen persistentes. Si deseas reiniciar la aplicación desde cero:
+        </p>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+          <input type="checkbox" id="reset-keep-key" checked style="accent-color: var(--primary); cursor: pointer; width: 16px; height: 16px;">
+          <label for="reset-keep-key" style="font-size: 12px; color: var(--text-muted); cursor: pointer; margin: 0;">
+            Conservar mi API Key de Gemini guardada
+          </label>
+        </div>
+        <button type="button" class="btn-subtle" onclick="confirmResetAllData()" style="width: 100%; justify-content: center; border-color: rgba(239, 68, 68, 0.5); color: #ef4444; padding: 10px 12px; font-weight: 700; border-radius: var(--radius-sm);">
+          🗑️ Resetear Todos los Datos y Empezar de Cero
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MENÚ DEL DÍA (FOTO Y CÁMARA) -->
+  <div class="modal-overlay" id="modal-work-menu">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🍽️ Menú del Día (Foto o Texto)</h3>
+        <button class="modal-close" onclick="closeModal('modal-work-menu')">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+        Haz una foto a la carta física, a la pizarra o a la pantalla de otro móvil. Gemini Flash leerá los platos y te indicará la mejor combinación.
+      </p>
+
+      <!-- BOTONES DE CAPTURA DE CÁMARA Y FOTO -->
+      <div class="photo-capture-grid">
+        <button type="button" class="btn-photo-action" onclick="document.getElementById('menu-camera-input').click()" title="Abrir cámara">
+          <span class="photo-icon">📷</span>
+          <span class="photo-text">Cámara</span>
+        </button>
+        <button type="button" class="btn-photo-action" onclick="document.getElementById('menu-gallery-input').click()" title="Subir foto de la galería">
+          <span class="photo-icon">🖼️</span>
+          <span class="photo-text">Galería</span>
+        </button>
+      </div>
+
+      <!-- Inputs ocultos para Cámara y Galería -->
+      <input type="file" id="menu-camera-input" accept="image/*" capture="environment" style="display: none;" onchange="handlePhotoSelected(event)">
+      <input type="file" id="menu-gallery-input" accept="image/*" style="display: none;" onchange="handlePhotoSelected(event)">
+
+      <!-- Vista previa de la foto seleccionada -->
+      <div id="photo-preview-container" class="photo-preview-box" style="display: none;">
+        <img id="photo-preview-img" class="photo-preview-img" alt="Foto de la carta">
+        <button type="button" class="btn-remove-photo" onclick="clearSelectedPhoto()" title="Quitar foto">✕</button>
+      </div>
+
+      <div class="form-group" style="margin-top: 8px;">
+        <label>O si prefieres escribir platos o añadir notas (opcional):</label>
+        <textarea id="work-menu-text" class="form-control" rows="3" placeholder="Ej: Primeros: Ensalada mixta, Lentejas... Segundos: Pechuga a la plancha, Merluza..."></textarea>
+      </div>
+
+      <button class="btn-primary" id="btn-analyze-menu" onclick="analyzeWorkMenu()" style="width: 100%; justify-content: center;">
+        🔍 Analizar con Gemini Flash
+      </button>
+
+      <!-- Resultado del Análisis -->
+      <div id="work-analysis-result" style="display: none; margin-top: 16px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LISTA DE LA COMPRA INTELIGENTE -->
+  <div class="modal-overlay" id="modal-shopping">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🛒 Lista de la Compra</h3>
+        <button class="modal-close" onclick="closeModal('modal-shopping')">✕</button>
+      </div>
+      <!-- ESCÁNER DE ETIQUETAS NUTRICIONALES (CÁMARA / VALOR ENERGÉTICO) -->
+      <div style="background: var(--card-subtle); border: 1.5px dashed var(--accent); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <span style="font-size: 13px; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 6px;">
+            <span>🔬</span> Escáner de Etiquetas: ¿Apto o No?
+          </span>
+          <span class="badge badge-accent" style="font-size: 10px; padding: 2px 6px;">Gemini Flash</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.35;">
+          Haz una foto a la tabla nutricional o ingredientes en el súper. Gemini Flash te dirá si es <b>Apto</b> o <b>No Apto (No Comprar)</b> para tu objetivo.
+        </p>
+
+        <!-- Inputs ocultos para Cámara y Galería -->
+        <input type="file" id="label-camera-input" accept="image/*" capture="environment" style="display: none;" onchange="handleLabelPhotoSelected(event)">
+        <input type="file" id="label-gallery-input" accept="image/*" style="display: none;" onchange="handleLabelPhotoSelected(event)">
+
+        <div class="photo-capture-grid" style="margin-bottom: 8px;">
+          <button type="button" class="btn-photo-action" onclick="document.getElementById('label-camera-input').click()" title="Hacer foto a la etiqueta nutricional">
+            <span class="photo-icon">📸</span>
+            <span class="photo-text">Cámara</span>
+          </button>
+          <button type="button" class="btn-photo-action" onclick="document.getElementById('label-gallery-input').click()" title="Subir foto de la galería">
+            <span class="photo-icon">🖼️</span>
+            <span class="photo-text">Galería</span>
+          </button>
+        </div>
+
+        <!-- Vista previa de foto -->
+        <div id="label-photo-preview" class="photo-preview-box" style="display: none; margin-top: 8px;">
+          <img id="label-preview-img" class="photo-preview-img" src="" alt="Etiqueta nutricional">
+          <button type="button" class="btn-remove-photo" onclick="clearLabelPhoto()" title="Quitar foto">✕</button>
+        </div>
+
+        <div class="form-group" style="margin: 8px 0 0 0;">
+          <textarea id="label-text-input" placeholder="O escribe valores/ingredientes (ej: Galletas 450 kcal, 28g azúcar, aceite de palma...)" rows="2" class="form-control" style="font-size: 12px;"></textarea>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-scan-label" onclick="scanNutritionLabel()" style="width: 100%; justify-content: center; margin-top: 8px; font-size: 13px;">
+          🔍 Analizar Etiqueta con Gemini Flash
+        </button>
+
+        <!-- Resultado del Análisis -->
+        <div id="label-analysis-result" style="display: none; margin-top: 10px;"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
+        <span style="font-size: 12px; color: var(--text-muted);">Productos necesarios para la semana:</span>
+        <button class="btn-subtle" onclick="openPantryModal()" style="font-size: 11px; padding: 4px 8px; white-space: nowrap;">
+          🥫 Ver Despensa
+        </button>
+      </div>
+      <div id="shopping-list-content">Cargando lista...</div>
+    </div>
+  </div>
+
+  <!-- MODAL: MI DESPENSA & NEVERA (PANTRY SCANNER) -->
+  <div class="modal-overlay" id="modal-pantry">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🥫 Mi Despensa & Nevera</h3>
+        <button class="modal-close" onclick="closeModal('modal-pantry')">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        Haz una foto a tu nevera/despensa o escribe lo que tienes. Gemini Flash adaptará tus menús para aprovecharlo y ahorrar en la compra.
+      </p>
+
+      <!-- Selector de Foto / Cámara -->
+      <div class="photo-scanner-box" style="margin-bottom: 12px;">
+        <input type="file" id="pantry-camera-input" accept="image/*" capture="environment" style="display:none;" onchange="handlePantryPhotoSelected(event)">
+        <input type="file" id="pantry-gallery-input" accept="image/*" style="display:none;" onchange="handlePantryPhotoSelected(event)">
+
+        <div class="photo-capture-grid">
+          <button type="button" class="btn-photo-action" onclick="document.getElementById('pantry-camera-input').click()" title="Hacer foto con la cámara">
+            <span class="photo-icon">📸</span>
+            <span class="photo-text">Cámara</span>
+          </button>
+          <button type="button" class="btn-photo-action" onclick="document.getElementById('pantry-gallery-input').click()" title="Subir foto de la galería">
+            <span class="photo-icon">🖼️</span>
+            <span class="photo-text">Galería</span>
+          </button>
+        </div>
+
+        <div id="pantry-photo-preview" class="photo-preview-box" style="display: none; margin-top: 10px;">
+          <img id="pantry-preview-img" class="photo-preview-img" src="" alt="Foto despensa">
+          <button type="button" class="btn-remove-photo" onclick="clearPantryPhoto()" title="Quitar foto">✕</button>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <textarea id="pantry-text-input" placeholder="O escribe alimentos aquí (ej: huevos camperos, lata de atún, copos de avena, pechuga de pollo, plátanos...)" rows="2" class="form-control" style="font-size: 13px;"></textarea>
+      </div>
+
+      <button class="btn-primary" id="btn-scan-pantry" onclick="scanPantry()" style="width: 100%; justify-content: center; margin-bottom: 16px;">
+        🔍 Leer con Gemini Flash y Guardar
+      </button>
+
+      <!-- Alimentos actualmente en la despensa -->
+      <div style="border-top: 1px solid var(--card-border); padding-top: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">
+            Alimentos en casa
+          </span>
+          <span class="badge" id="pantry-items-count">0 items</span>
+        </div>
+
+        <div class="pantry-grid" id="pantry-items-container">
+          <p style="font-size: 12px; color: var(--text-muted);">Sin alimentos en la despensa todavía.</p>
+        </div>
+
+        <!-- Añadir manualmente -->
+        <div class="pantry-input-row">
+          <input type="text" id="pantry-manual-input" placeholder="Añadir alimento (ej: Leche desnatada)" class="form-control" style="font-size: 13px; padding: 8px 12px;" onkeydown="if(event.key==='Enter'){addPantryManual();}">
+          <button class="btn-primary" onclick="addPantryManual()" style="padding: 0 14px; font-size: 13px;">+ Añadir</button>
+        </div>
+      </div>
+
+      <!-- Botón para adaptar menú a la despensa -->
+      <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--card-border);">
+        <button class="btn-primary" onclick="adaptPlanToPantryAction()" style="width: 100%; justify-content: center; background: var(--primary);">
+          🥑 Adaptar Menú Semanal a mi Despensa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- PWA (SERVICE WORKER - APP NATIVA & PANTALLA COMPLETA) ---
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .then((reg) => {
+            console.log('[NutriFit PWA] Service Worker activo:', reg.scope);
+          })
+          .catch((err) => {
+            console.warn('[NutriFit PWA] Error registrando Service Worker:', err);
+          });
+      });
+    }
+
+    // --- ESTADO GLOBAL ---
+    let appProfile = null;
+    let appPlan = null;
+    let appWorkouts = null;
+    let selectedDayId = localStorage.getItem("nutrifit_selected_day") || "day_1";
+    let currentTheme = localStorage.getItem("nutrifit_theme") || "auto";
+    let uploadedPhotoBase64 = null;
+
+    // --- TEMAS (Auto, Claro, Oscuro) ---
+    function applyTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem("nutrifit_theme", theme);
+      document.documentElement.setAttribute("data-theme", theme);
+      const icon = document.getElementById("theme-icon");
+      if (theme === "dark") icon.textContent = "🌙";
+      else if (theme === "light") icon.textContent = "☀️";
+      else icon.textContent = "🌓";
+    }
+
+    function cycleTheme() {
+      if (currentTheme === "auto") applyTheme("light");
+      else if (currentTheme === "light") applyTheme("dark");
+      else applyTheme("auto");
+    }
+
+    applyTheme(currentTheme);
+
+    // --- NAVEGACIÓN (5 PESTAÑAS) ---
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add("active");
+
+      const idxMap = { "tab-today": 0, "tab-menu": 1, "tab-gym": 2, "tab-scale": 3, "tab-coach": 4 };
+      const navButtons = document.querySelectorAll(".nav-item");
+      if (navButtons[idxMap[tabId]]) {
+        navButtons[idxMap[tabId]].classList.add("active");
+      }
+
+      localStorage.setItem("nutrifit_active_tab", tabId);
+
+      if (tabId === "tab-scale") {
+        loadWeightHistory();
+        loadWeeklyStreak();
+      }
+      if (tabId === "tab-coach") {
+        const box = document.getElementById("chat-messages-box");
+        if (box) box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    // --- MODALES ---
+    function openModal(id) { document.getElementById(id).classList.add("active"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+
+    async function openProfileModal() {
+      if (appProfile) {
+        document.getElementById("prof-weight").value = appProfile.weight || "";
+        document.getElementById("prof-height").value = appProfile.height || "";
+        document.getElementById("prof-age").value = appProfile.age || "";
+        document.getElementById("prof-goal").value = appProfile.goal || "fat_loss";
+        document.getElementById("prof-loss-kg").value = appProfile.target_loss_kg || "8.0";
+      }
+      try {
+        const res = await fetch("/api/config");
+        const cfg = await res.json();
+        if (cfg.has_gemini_key) {
+          document.getElementById("prof-gemini-key").placeholder = `Clave configurada (${cfg.masked_key})`;
+        }
+      } catch (e) {}
+      openModal("modal-profile");
+    }
+
+    function openWorkMenuModal() {
+      clearSelectedPhoto();
+      document.getElementById("work-menu-text").value = "";
+      document.getElementById("work-analysis-result").style.display = "none";
+      openModal("modal-work-menu");
+    }
+
+    // --- MANEJO DE FOTO / CÁMARA ---
+    function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedPhotoBase64 = e.target.result;
+        document.getElementById("photo-preview-img").src = uploadedPhotoBase64;
+        document.getElementById("photo-preview-container").style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedPhoto() {
+      uploadedPhotoBase64 = null;
+      document.getElementById("photo-preview-container").style.display = "none";
+      document.getElementById("photo-preview-img").src = "";
+      document.getElementById("menu-camera-input").value = "";
+      document.getElementById("menu-gallery-input").value = "";
+    }
+
+    // --- INICIALIZACIÓN ---
+    async function initApp() {
+      updateTodayDateHeader();
+      await loadProfile();
+      await loadPlan();
+      await loadWorkouts();
+      await loadWater();
+      await loadWeightHistory();
+      await loadWeeklyStreak();
+      await loadCoachHistory();
+      await updateCoachStatus();
+
+      const savedTab = localStorage.getItem("nutrifit_active_tab");
+      if (savedTab && document.getElementById(savedTab)) {
+        switchTab(savedTab);
+      }
+
+      initMidnightWatcher();
+    }
+
+    async function updateCoachStatus() {
+      try {
+        const res = await fetch("/api/config");
+        const cfg = await res.json();
+        const statusEl = document.getElementById("coach-key-status");
+        const modelTag = document.getElementById("coach-model-tag");
+        if (cfg.has_gemini_key) {
+          statusEl.textContent = "🟢 Gemini Flash";
+          statusEl.className = "badge badge-primary";
+          modelTag.textContent = "Gemini Flash Activo con tu API Key";
+        } else {
+          statusEl.textContent = "⚪ Modo Local";
+          statusEl.className = "badge";
+          modelTag.textContent = "Añade tu API Key en Perfil para activar Gemini Flash";
+        }
+      } catch (e) {}
+    }
+
+    // --- PERFIL ---
+    async function loadProfile() {
+      try {
+        const res = await fetch("/api/profile");
+        const data = await res.json();
+        if (!data.configured || !data.profile) {
+          openProfileModal();
+          return;
+        }
+        appProfile = data.profile;
+        renderProfileSummary();
+      } catch (err) {
+        console.error("Error cargando perfil:", err);
+      }
+    }
+
+    function renderProfileSummary() {
+      if (!appProfile) return;
+      document.getElementById("today-goal-title").textContent = `Objetivo: ${appProfile.goal_label || 'Pérdida de Grasa'}`;
+      document.getElementById("today-target-cals").textContent = `${appProfile.target_calories} kcal`;
+      const prot = appProfile.macros ? appProfile.macros.protein_g : Math.round(appProfile.weight * 2.0);
+      document.getElementById("today-protein-sub").textContent = `${prot}g proteína diaria`;
+    }
+
+    async function saveUserProfile(e) {
+      e.preventDefault();
+      const apiKeyVal = document.getElementById("prof-gemini-key").value.trim();
+      const payload = {
+        weight: parseFloat(document.getElementById("prof-weight").value),
+        height: parseFloat(document.getElementById("prof-height").value),
+        age: parseInt(document.getElementById("prof-age").value),
+        goal: document.getElementById("prof-goal").value,
+        target_loss_kg: parseFloat(document.getElementById("prof-loss-kg").value || "8.0"),
+        target_days: 60,
+        sex: "male",
+        gemini_api_key: apiKeyVal || null,
+        ai_model: "gemini-2.5-flash"
+      };
+
+      try {
+        const res = await fetch("/api/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          appProfile = data.profile;
+          appPlan = data.meal_plan;
+          closeModal("modal-profile");
+          renderProfileSummary();
+          renderPlan();
+          renderWorkouts();
+          loadWater();
+          await loadWeightHistory();
+          await updateCoachStatus();
+          alert("¡Perfil y ajustes guardados correctamente!");
+        }
+      } catch (err) {
+        alert("Error guardando datos: " + err);
+      }
+    }
+
+    // --- AGUA ---
+    async function loadWater() {
+      try {
+        const res = await fetch("/api/water");
+        const data = await res.json();
+        if (data.ok) renderWater(data.current_ml, data.target_ml, data.pct);
+      } catch (err) {
+        console.error("Error agua:", err);
+      }
+    }
+
+    function renderWater(current, target, pct) {
+      document.getElementById("water-current-text").textContent = `${(current / 1000).toFixed(2)} L`;
+      document.getElementById("water-target-text").textContent = `Meta: ${(target / 1000).toFixed(1)} L`;
+      document.getElementById("water-pct-badge").textContent = `${pct}%`;
+      document.getElementById("water-progress-fill").style.width = `${Math.min(100, pct)}%`;
+    }
+
+    async function addWater(amount) {
+      try {
+        const res = await fetch("/api/water/log", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount_ml: amount, action: "add" })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          renderWater(data.current_ml, data.target_ml, data.pct);
+          loadWeeklyStreak();
+        }
+      } catch (err) {
+        console.error("Error sumando agua:", err);
+      }
+    }
+
+    async function resetWater() {
+      if (!confirm("¿Reiniciar el agua de hoy a 0?")) return;
+      try {
+        const res = await fetch("/api/water/log", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount_ml: 0, action: "reset" })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          renderWater(data.current_ml, data.target_ml, data.pct);
+          loadWeeklyStreak();
+        }
+      } catch (err) {
+        console.error("Error reiniciando agua:", err);
+      }
+    }
+
+    // --- PLAN DE COMIDAS ---
+    async function loadPlan() {
+      try {
+        const res = await fetch("/api/plan");
+        const data = await res.json();
+        if (data.ok && data.plan) {
+          appPlan = data.plan;
+          renderPlan();
+        }
+      } catch (err) {
+        console.error("Error cargando plan:", err);
+      }
+    }
+
+    // --- CONTROL DE FECHA & HORA ESPAÑOLA (EUROPE/MADRID) ---
+    function getSpainDateString() {
+      try {
+        return new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Europe/Madrid",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).format(new Date());
+      } catch (e) {
+        return new Date().toISOString().split("T")[0];
+      }
+    }
+
+    function getTodayDayId() {
+      try {
+        const weekday = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Europe/Madrid",
+          weekday: "short"
+        }).format(new Date());
+        const map = {
+          "Mon": "day_1",
+          "Tue": "day_2",
+          "Wed": "day_3",
+          "Thu": "day_4",
+          "Fri": "day_5",
+          "Sat": "day_6",
+          "Sun": "day_7"
+        };
+        if (map[weekday]) return map[weekday];
+      } catch (e) {}
+      const dayIndex = new Date().getDay();
+      const fallbackMap = { 1: "day_1", 2: "day_2", 3: "day_3", 4: "day_4", 5: "day_5", 6: "day_6", 0: "day_7" };
+      return fallbackMap[dayIndex] || "day_1";
+    }
+
+    function updateTodayDateHeader() {
+      const el = document.getElementById("today-date-text");
+      if (!el) return;
+      try {
+        const formatter = new Intl.DateTimeFormat("es-ES", {
+          timeZone: "Europe/Madrid",
+          weekday: "long",
+          day: "numeric",
+          month: "long"
+        });
+        const formatted = formatter.format(new Date());
+        const capitalized = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+        el.textContent = `${capitalized} • 3 Comidas Sencillas`;
+      } catch (e) {
+        el.textContent = "Hoy • 3 Comidas Sencillas";
+      }
+    }
+
+    let lastKnownSpainDate = getSpainDateString();
+
+    async function checkMidnightRollover(force = false) {
+      const currentSpainDate = getSpainDateString();
+      if (force || (lastKnownSpainDate && currentSpainDate !== lastKnownSpainDate)) {
+        console.log(`[NutriFit AI] 🌙 Salto de medianoche hora española detectado (${lastKnownSpainDate} -> ${currentSpainDate}). Cambiando al nuevo día.`);
+        lastKnownSpainDate = currentSpainDate;
+
+        // 1. Actualizar texto de la fecha del día
+        updateTodayDateHeader();
+
+        // 2. Sincronizar el selector de día con el nuevo día de la semana
+        selectedDayId = getTodayDayId();
+        localStorage.setItem("nutrifit_selected_day", selectedDayId);
+
+        // 3. Re-renderizar plan (el menú de Hoy salta inmediatamente al día nuevo)
+        if (appPlan) {
+          renderPlan();
+        }
+
+        // 4. Re-renderizar entrenamiento (el gimnasio de Hoy salta al día nuevo)
+        if (appWorkouts) {
+          renderWorkouts();
+        }
+
+        // 5. Recargar agua desde backend (al cambiar la fecha en España, devuelve automáticamente 0 ml y 0%)
+        await loadWater();
+
+        // 6. Recargar historial de peso si es lunes
+        await loadWeightHistory();
+
+        // 7. Recargar racha semanal para el nuevo día
+        await loadWeeklyStreak();
+
+        // 8. Mostrar toast informativo si el usuario tiene la aplicación abierta
+        showMidnightNotification();
+      }
+    }
+
+    function showMidnightNotification() {
+      const existing = document.querySelector(".midnight-toast");
+      if (existing) existing.remove();
+
+      const toast = document.createElement("div");
+      toast.className = "midnight-toast";
+      toast.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:22px;">🌙</span>
+          <div>
+            <strong style="display:block; font-size:14px; margin-bottom:2px;">¡Nuevo día iniciado! (00:00 hora española)</strong>
+            <span style="font-size:12px; opacity:0.9;">El menú ha avanzado al nuevo día y el contador de agua se ha reseteado a 0.</span>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translate(-50%, -20px)";
+        setTimeout(() => toast.remove(), 500);
+      }, 6000);
+    }
+
+    let midnightTimeoutId = null;
+
+    async function scheduleNextMidnightTimer() {
+      if (midnightTimeoutId) clearTimeout(midnightTimeoutId);
+      try {
+        const res = await fetch("/api/today");
+        const data = await res.json();
+        if (data.ok && typeof data.seconds_until_midnight === "number") {
+          const ms = (data.seconds_until_midnight * 1000) + 700;
+          console.log(`[NutriFit AI] ⏰ Próximo salto de medianoche programado en ${Math.round(ms / 1000)}s`);
+          midnightTimeoutId = setTimeout(async () => {
+            await checkMidnightRollover(true);
+            scheduleNextMidnightTimer();
+          }, ms);
+          return;
+        }
+      } catch (e) {
+        console.error("Error consultando /api/today:", e);
+      }
+      setTimeout(() => {
+        checkMidnightRollover();
+        scheduleNextMidnightTimer();
+      }, 60000);
+    }
+
+    function initMidnightWatcher() {
+      // 1. Revisión periódica cada 15 segundos
+      setInterval(() => {
+        checkMidnightRollover();
+      }, 15000);
+
+      // 2. Al reactivarse o enfocarse la pestaña (ej: móvil desbloqueado por la mañana)
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          checkMidnightRollover();
+        }
+      });
+      window.addEventListener("focus", () => {
+        checkMidnightRollover();
+      });
+
+      // 3. Temporizador exacto programado con el servidor
+      scheduleNextMidnightTimer();
+    }
+
+    const openedMealCards = new Set();
+
+    function toggleMealCard(cardKey) {
+      const card = document.getElementById("meal-card-" + cardKey);
+      if (!card) return;
+      if (card.classList.contains("open")) {
+        card.classList.remove("open");
+        openedMealCards.delete(cardKey);
+      } else {
+        card.classList.add("open");
+        openedMealCards.add(cardKey);
+      }
+    }
+
+    function renderPlan() {
+      if (!appPlan || !appPlan.days) return;
+      const todayId = getTodayDayId();
+      const todayData = appPlan.days.find(d => d.day_id === todayId) || appPlan.days[0];
+
+      const menuTitleEl = document.getElementById("today-menu-card-title");
+      if (menuTitleEl && todayData) {
+        menuTitleEl.textContent = `🥑 Menú de Hoy (${todayData.day_name})`;
+      }
+
+      renderDayMeals(todayData, "today-meals-container", true);
+
+      const chipsEl = document.getElementById("day-chips-list");
+      chipsEl.innerHTML = appPlan.days.map(d => `
+        <button class="day-chip-btn ${d.day_id === selectedDayId ? 'active' : ''}" onclick="selectDay('${d.day_id}')">
+          ${d.day_name}${d.day_id === todayId ? ' • Hoy' : ''}
+        </button>
+      `).join("");
+
+      const selectedData = appPlan.days.find(d => d.day_id === selectedDayId) || appPlan.days[0];
+      renderDayMeals(selectedData, "selected-day-meals", true);
+    }
+
+    function selectDay(dayId) {
+      selectedDayId = dayId;
+      localStorage.setItem("nutrifit_selected_day", dayId);
+      renderPlan();
+    }
+
+    function renderDayMeals(dayData, containerId, allowSubstitute) {
+      const el = document.getElementById(containerId);
+      if (!dayData || !dayData.meals) {
+        el.innerHTML = "<p style='font-size: 13px; color: var(--text-muted);'>Sin comidas configuradas.</p>";
+        return;
+      }
+
+      let html = "";
+      dayData.meals.forEach((m, idx) => {
+        const isLunch = (m.meal_type === "comida");
+        const isWorkRestaurant = !!m.is_work_restaurant;
+        let icon = "🍳";
+        let tagLabel = "Desayuno";
+        if (isLunch) {
+          icon = "🍽️";
+          tagLabel = isWorkRestaurant ? "Almuerzo Trabajo" : "Almuerzo Casa";
+        } else if (m.meal_type === "cena") {
+          icon = "🌙";
+          tagLabel = "Cena";
+        }
+
+        const cardKey = `${containerId}-${idx}`;
+        const isOpen = openedMealCards.has(cardKey);
+        const displayName = (m.name || "").replace(/^🍽️\s*/, "");
+
+        html += `
+          <div class="meal-card-collapsible ${isOpen ? 'open' : ''}" id="meal-card-${cardKey}">
+            <div class="meal-card-header" onclick="toggleMealCard('${cardKey}')">
+              <div class="meal-card-header-left">
+                <span class="meal-icon-tag">${icon} ${tagLabel}</span>
+                <div class="meal-card-title">${displayName}</div>
+              </div>
+              <div class="meal-card-header-right">
+                ${isWorkRestaurant ? `
+                  <button class="btn-mini-scan" onclick="event.stopPropagation(); openWorkMenuModal();" title="Escanear carta del restaurante">
+                    <span>📸 Escanear</span>
+                  </button>
+                ` : (m.generated_by_ai ? `
+                  <span class="badge badge-accent" style="font-size: 10px; padding: 2px 6px;">✨ IA</span>
+                ` : '')}
+                <span class="meal-pill-kpi">${m.calories ? m.calories + ' kcal' : (m.time_min ? m.time_min + ' min' : '')}</span>
+                <span class="accordion-chevron">▼</span>
+              </div>
+            </div>
+
+            <div class="meal-card-body" id="body-${cardKey}">
+              <div class="meal-macros-chips">
+                <span class="macro-chip">🔥 <b>${m.calories || 0}</b> kcal</span>
+                <span class="macro-chip">🥩 <b>${m.protein_g || 0}g</b> proteína</span>
+                <span class="macro-chip">🍚 <b>${m.carbs_g || 0}g</b> carbos</span>
+                <span class="macro-chip">🥑 <b>${m.fat_g || 0}g</b> grasas</span>
+                ${m.time_min ? `<span class="macro-chip">⏱️ <b>${m.time_min}</b> min</span>` : ''}
+              </div>
+
+              <div class="meal-detail-section">
+                <div class="meal-section-subtitle">${isWorkRestaurant ? '🍽️ Platos Recomendados / Elegidos:' : '🛒 Ingredientes:'}</div>
+                <ul class="meal-ingredients">
+                  ${(m.ingredients || []).map(i => `<li>${i}</li>`).join("")}
+                </ul>
+              </div>
+
+              ${m.steps && m.steps.length ? `
+                <div class="meal-detail-section">
+                  <div class="meal-section-subtitle">${isWorkRestaurant ? '💡 Consejos del Menú:' : '👨‍🍳 Preparación sencilla:'}</div>
+                  <div class="meal-steps">
+                    ${m.steps.map(s => `<p>${s}</p>`).join("")}
+                  </div>
+                </div>
+              ` : ""}
+
+              ${m.tip ? `
+                <div class="meal-tip">
+                  <span>💡</span> <span>${m.tip}</span>
+                </div>
+              ` : ""}
+
+              <div class="meal-card-actions">
+                ${isWorkRestaurant ? `
+                  <button class="btn-action-primary" onclick="openWorkMenuModal()">
+                    <span>📸 Hacer Foto o Escanear Carta</span>
+                  </button>
+                ` : (allowSubstitute ? `
+                  <button class="btn-subtle" onclick="substituteMeal('${dayData.day_id}', '${m.meal_type}')">
+                    🔄 Cambiar opción ${m.generated_by_ai ? 'con IA' : ''}
+                  </button>
+                ` : "")}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      el.innerHTML = html;
+    }
+
+    async function substituteMeal(dayId, mealType) {
+      try {
+        const res = await fetch("/api/plan/substitute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ day_id: dayId, meal_type: mealType })
+        });
+        const data = await res.json();
+        if (data.ok) await loadPlan();
+      } catch (err) {
+        alert("Error cambiando receta: " + err);
+      }
+    }
+
+    // --- ANÁLISIS MENÚ DEL DÍA (FOTO O TEXTO) ---
+    async function analyzeWorkMenu() {
+      const text = document.getElementById("work-menu-text").value.trim();
+      if (!text && !uploadedPhotoBase64) {
+        alert("Por favor haz una foto a la carta o escribe los platos del menú.");
+        return;
+      }
+      const btn = document.getElementById("btn-analyze-menu");
+      btn.textContent = uploadedPhotoBase64 ? "📸 Leyendo foto con Gemini Flash..." : "⏳ Analizando con Gemini Flash...";
+      btn.disabled = true;
+
+      try {
+        const payload = {
+          menu_text: text || "",
+          image_data: uploadedPhotoBase64 || null,
+          day_id: getTodayDayId()
+        };
+
+        const res = await fetch("/api/work-menu/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        btn.textContent = "🔍 Analizar con Gemini Flash";
+        btn.disabled = false;
+
+        if (data.ok && data.analysis) {
+          const a = data.analysis;
+          const box = document.getElementById("work-analysis-result");
+          box.style.display = "block";
+          box.innerHTML = `
+            <div class="card" style="border-color: var(--primary); background: var(--primary-light);">
+              <h4 style="font-size: 15px; font-weight: 800; color: var(--primary); margin-bottom: 10px;">
+                ✅ Elección Óptima del Menú
+              </h4>
+              <div class="choice-row">
+                <span class="choice-label">1º Plato:</span> ${a.first_course}
+                <div style="font-size: 12px; color: var(--text-muted);">Cantidad: ${a.first_course_portion}</div>
+              </div>
+              <div class="choice-row">
+                <span class="choice-label">2º Plato:</span> ${a.second_course}
+                <div style="font-size: 12px; color: var(--text-muted);">Cantidad: ${a.second_course_portion}</div>
+              </div>
+              <div class="choice-row">
+                <span class="choice-label">Guarnición:</span> ${a.side}
+              </div>
+              <div class="choice-row">
+                <span class="choice-label">Bebida y Postre:</span> ${a.drink_and_dessert}
+              </div>
+              <div style="font-size: 12px; margin-top: 8px; color: var(--danger); font-weight: 600;">
+                ⚠️ Descartar: ${a.traps_to_avoid}
+              </div>
+              <button class="btn-primary" style="width: 100%; justify-content: center; margin-top: 12px;" onclick='applyChosenMenu(${JSON.stringify(a)})'>
+                Guardar en mi Menú de Hoy
+              </button>
+            </div>
+          `;
+        }
+      } catch (err) {
+        btn.textContent = "🔍 Analizar con Gemini Flash";
+        btn.disabled = false;
+        alert("Error analizando menú: " + err);
+      }
+    }
+
+    async function applyChosenMenu(choice) {
+      try {
+        const res = await fetch("/api/work-menu/apply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ day_id: getTodayDayId(), choice: choice })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          closeModal("modal-work-menu");
+          await loadPlan();
+          if (data.dinner_changed) {
+            alert(`✅ ¡Menú del día guardado!\n\n🔄 ${data.dinner_message}`);
+          } else {
+            alert("✅ ¡Menú del día guardado en tu plan!");
+          }
+        }
+      } catch (err) {
+        alert("Error aplicando menú: " + err);
+      }
+    }
+
+    // --- DESPENSA INTELIGENTE (PANTRY) & LISTA DE LA COMPRA ---
+    let uploadedPantryPhotoBase64 = null;
+
+    function handlePantryPhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedPantryPhotoBase64 = e.target.result;
+        document.getElementById("pantry-preview-img").src = uploadedPantryPhotoBase64;
+        document.getElementById("pantry-photo-preview").style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPantryPhoto() {
+      uploadedPantryPhotoBase64 = null;
+      document.getElementById("pantry-photo-preview").style.display = "none";
+      document.getElementById("pantry-preview-img").src = "";
+      const c = document.getElementById("pantry-camera-input");
+      const g = document.getElementById("pantry-gallery-input");
+      if (c) c.value = "";
+      if (g) g.value = "";
+    }
+
+    async function openPantryModal() {
+      openModal("modal-pantry");
+      clearPantryPhoto();
+      document.getElementById("pantry-text-input").value = "";
+      await loadPantryItems();
+    }
+
+    async function loadPantryItems() {
+      try {
+        const res = await fetch("/api/pantry");
+        const data = await res.json();
+        const container = document.getElementById("pantry-items-container");
+        const countBadge = document.getElementById("pantry-items-count");
+        if (data.ok && data.pantry) {
+          countBadge.textContent = `${data.pantry.length} items`;
+          if (data.pantry.length === 0) {
+            container.innerHTML = "<p style='font-size: 12px; color: var(--text-muted);'>No tienes alimentos guardados aún.</p>";
+            return;
+          }
+          container.innerHTML = data.pantry.map(item => `
+            <span class="pantry-chip">
+              <span>${item}</span>
+              <span class="pantry-chip-del" onclick="removePantryItem('${item.replace(/'/g, "\\'")}')" title="Eliminar">×</span>
+            </span>
+          `).join("");
+        }
+      } catch (err) {
+        console.error("Error cargando despensa:", err);
+      }
+    }
+
+    async function scanPantry() {
+      const text = document.getElementById("pantry-text-input").value.trim();
+      if (!text && !uploadedPantryPhotoBase64) {
+        alert("Por favor haz una foto a tu nevera/despensa o escribe lo que tienes en casa.");
+        return;
+      }
+      const btn = document.getElementById("btn-scan-pantry");
+      btn.textContent = uploadedPantryPhotoBase64 ? "📸 Leyendo foto con Gemini Flash..." : "⏳ Analizando con Gemini Flash...";
+      btn.disabled = true;
+
+      try {
+        const payload = {
+          text: text || "",
+          image_data: uploadedPantryPhotoBase64 || null
+        };
+        const res = await fetch("/api/pantry/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        btn.textContent = "🔍 Leer con Gemini Flash y Guardar";
+        btn.disabled = false;
+
+        if (data.ok) {
+          clearPantryPhoto();
+          document.getElementById("pantry-text-input").value = "";
+          await loadPantryItems();
+          alert(`✅ ${data.summary}\n\nSe han añadido ${data.added_count} alimentos nuevos a tu despensa.`);
+        } else {
+          alert("Error al analizar despensa: " + (data.error || "Inténtalo de nuevo"));
+        }
+      } catch (err) {
+        btn.textContent = "🔍 Leer con Gemini Flash y Guardar";
+        btn.disabled = false;
+        alert("Error de conexión: " + err);
+      }
+    }
+
+    async function addPantryManual() {
+      const input = document.getElementById("pantry-manual-input");
+      const val = input.value.trim();
+      if (!val) return;
+      try {
+        const res = await fetch("/api/pantry/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item: val })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          input.value = "";
+          await loadPantryItems();
+        }
+      } catch (err) {
+        alert("Error añadiendo alimento: " + err);
+      }
+    }
+
+    async function removePantryItem(item) {
+      try {
+        const res = await fetch("/api/pantry/remove", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item: item })
+        });
+        const data = await res.json();
+        if (data.ok) await loadPantryItems();
+      } catch (err) {
+        console.error("Error eliminando alimento:", err);
+      }
+    }
+
+    async function adaptPlanToPantryAction() {
+      try {
+        const res = await fetch("/api/pantry/adapt-plan", { method: "POST" });
+        const data = await res.json();
+        if (data.ok) {
+          closeModal("modal-pantry");
+          await loadPlan();
+          alert(`🥑 ¡Menú semanal adaptado a tu despensa!\n\nSe han aprovechado los alimentos de tu casa en ${data.pantry_used_count || 0} comidas de la semana.`);
+        }
+      } catch (err) {
+        alert("Error adaptando menú: " + err);
+      }
+    }
+
+    // --- ESCÁNER NUTRICIONAL DE ETIQUETAS (CÁMARA / VALOR ENERGÉTICO) ---
+    let uploadedLabelPhotoBase64 = null;
+
+    function handleLabelPhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedLabelPhotoBase64 = e.target.result;
+        document.getElementById("label-preview-img").src = uploadedLabelPhotoBase64;
+        document.getElementById("label-photo-preview").style.display = "block";
+        const resBox = document.getElementById("label-analysis-result");
+        if (resBox) resBox.style.display = "none";
+        // Disparar análisis de inmediato
+        scanNutritionLabel();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearLabelPhoto(preserveResult = false) {
+      uploadedLabelPhotoBase64 = null;
+      const preview = document.getElementById("label-photo-preview");
+      if (preview) preview.style.display = "none";
+      const img = document.getElementById("label-preview-img");
+      if (img) img.src = "";
+      const c = document.getElementById("label-camera-input");
+      const g = document.getElementById("label-gallery-input");
+      if (c) c.value = "";
+      if (g) g.value = "";
+      const textInput = document.getElementById("label-text-input");
+      if (textInput && !preserveResult) textInput.value = "";
+      if (!preserveResult) {
+        const resBox = document.getElementById("label-analysis-result");
+        if (resBox) {
+          resBox.style.display = "none";
+          resBox.innerHTML = "";
+        }
+      }
+    }
+
+    async function scanNutritionLabel() {
+      const textInput = document.getElementById("label-text-input");
+      const textVal = textInput ? textInput.value.trim() : "";
+
+      if (!uploadedLabelPhotoBase64 && !textVal) {
+        alert("Por favor, haz una foto a la etiqueta nutricional / tabla de valor energético o escribe sus datos.");
+        return;
+      }
+
+      const resBox = document.getElementById("label-analysis-result");
+      const btn = document.getElementById("btn-scan-label");
+      resBox.style.display = "block";
+      resBox.innerHTML = `
+        <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 14px; text-align: center; color: var(--text-muted); font-size: 13px;">
+          ⏳ <b>Gemini Flash leyendo etiqueta nutricional...</b><br>
+          <span style="font-size: 11px;">Analizando azúcares, grasas, proteínas e ingredientes para determinar si es Apto...</span>
+        </div>
+      `;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Analizando...";
+      }
+
+      try {
+        const res = await fetch("/api/shopping-list/scan-label", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            image_data: uploadedLabelPhotoBase64,
+            text: textVal
+          })
+        });
+        const data = await res.json();
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🔍 Analizar Etiqueta con Gemini Flash";
+        }
+
+        if (data.ok && data.analysis) {
+          renderNutritionLabelAnalysis(data.analysis);
+        } else {
+          resBox.innerHTML = `
+            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: var(--radius-sm); padding: 12px; color: #ef4444; font-size: 12px;">
+              ❌ ${data.error || 'No se pudo leer la etiqueta con claridad. Asegúrate de enfocar bien la tabla de valor energético o ingredientes.'}
+            </div>
+          `;
+        }
+      } catch (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🔍 Analizar Etiqueta con Gemini Flash";
+        }
+        resBox.innerHTML = `
+          <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: var(--radius-sm); padding: 12px; color: #ef4444; font-size: 12px;">
+            ❌ Error de conexión al analizar la etiqueta: ${err}
+          </div>
+        `;
+      }
+    }
+
+    function renderNutritionLabelAnalysis(a) {
+      const resBox = document.getElementById("label-analysis-result");
+      const isSuitable = Boolean(a.is_suitable);
+      const badgeColor = isSuitable ? "#10b981" : "#ef4444";
+      const bgTint = isSuitable ? "rgba(16, 185, 129, 0.1)" : "rgba(239, 68, 68, 0.1)";
+      const borderTint = isSuitable ? "rgba(16, 185, 129, 0.4)" : "rgba(239, 68, 68, 0.4)";
+      const title = a.verdict_title || (isSuitable ? "🟢 PRODUCTO APTO - BUENA ELECCIÓN" : "🔴 NO APTO - NO LO COMPRES");
+      const score = a.rating_score || (isSuitable ? 8 : 3);
+
+      const macros = a.macros_per_100g || {};
+      const warnings = a.critical_warnings || [];
+      const pros = a.positive_points || [];
+
+      let html = `
+        <div style="background: ${bgTint}; border: 1.5px solid ${borderTint}; border-radius: var(--radius-sm); padding: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 14px; font-weight: 800; color: ${badgeColor};">
+              ${title}
+            </span>
+            <span style="background: ${badgeColor}; color: #ffffff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 12px;">
+              ${score}/10
+            </span>
+          </div>
+
+          ${a.product_name ? `
+            <div style="font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px;">
+              📦 ${a.product_name}
+            </div>
+          ` : ''}
+
+          <p style="font-size: 12px; color: var(--text); margin-bottom: 10px; line-height: 1.45;">
+            ${a.verdict_summary || ''}
+          </p>
+
+          <!-- Pastillas de Macronutrientes por 100g -->
+          ${(macros.calories || macros.protein || macros.sugars) ? `
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+              ${macros.calories ? `<span class="macro-chip" style="font-size: 11px;">🔥 ${macros.calories}</span>` : ''}
+              ${macros.protein ? `<span class="macro-chip" style="font-size: 11px;">🥩 ${macros.protein} prot.</span>` : ''}
+              ${macros.sugars ? `<span class="macro-chip" style="font-size: 11px; ${!isSuitable ? 'border-color: #ef4444; color: #ef4444;' : ''}">🍬 ${macros.sugars} azúcar</span>` : ''}
+              ${macros.saturated_fat ? `<span class="macro-chip" style="font-size: 11px;">🥑 ${macros.saturated_fat} gr. sat.</span>` : ''}
+            </div>
+          ` : ''}
+
+          <!-- Advertencias críticas (si es NO APTO) -->
+          ${warnings.length > 0 ? `
+            <div style="margin-bottom: 8px;">
+              <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #ef4444; margin-bottom: 4px;">
+                ⚠️ Por qué NO debes comprarlo:
+              </div>
+              ${warnings.map(w => `
+                <div style="font-size: 12px; color: #ef4444; margin-bottom: 3px; display: flex; gap: 5px; line-height: 1.35;">
+                  <span>✕</span> <span><b>${w}</b></span>
+                </div>
+              `).join("")}
+            </div>
+          ` : ''}
+
+          <!-- Puntos a favor (si los hay) -->
+          ${pros.length > 0 ? `
+            <div style="margin-bottom: 8px;">
+              ${pros.map(p => `
+                <div style="font-size: 12px; color: #10b981; margin-bottom: 2px; display: flex; gap: 5px;">
+                  <span>✓</span> <span>${p}</span>
+                </div>
+              `).join("")}
+            </div>
+          ` : ''}
+
+          <!-- Alternativa saludable en el supermercado -->
+          ${a.healthy_alternative ? `
+            <div style="margin-top: 10px; background: var(--card-bg); border: 1px solid var(--card-border); padding: 8px 10px; border-radius: 6px; font-size: 12px; color: var(--text); line-height: 1.4;">
+              💡 <b>Alternativa recomendada:</b> ${a.healthy_alternative}
+            </div>
+          ` : ''}
+
+          <!-- Botón de acción rápida -->
+          <div style="margin-top: 10px; display: flex; gap: 8px;">
+            ${isSuitable ? `
+              <button class="btn-primary" onclick="addScannedProductToPantry('${(a.product_name || 'Alimento apto').replace(/'/g, "\\'")}')" style="flex: 1; justify-content: center; font-size: 12px; padding: 8px;">
+                🥫 Guardar en mi Despensa
+              </button>
+            ` : `
+              <button class="btn-subtle" onclick="clearLabelPhoto()" style="flex: 1; justify-content: center; font-size: 12px; padding: 8px; color: #ef4444; border-color: rgba(239, 68, 68, 0.4);">
+                🚫 Descartar (No comprar)
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+      resBox.innerHTML = html;
+    }
+
+    async function addScannedProductToPantry(itemName) {
+      if (!itemName) return;
+      try {
+        const res = await fetch("/api/pantry/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item: itemName })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          alert(`✅ '${itemName}' guardado en tu despensa.`);
+          clearLabelPhoto();
+        }
+      } catch (e) {
+        alert("Error guardando en despensa: " + e);
+      }
+    }
+
+    // --- LISTA DE LA COMPRA INTELIGENTE ---
+    async function openShoppingModal() {
+      openModal("modal-shopping");
+      clearLabelPhoto(true);
+      const cont = document.getElementById("shopping-list-content");
+      cont.innerHTML = "<p style='font-size: 13px; color: var(--text-muted);'>Calculando lista de la compra de la semana...</p>";
+
+      try {
+        const res = await fetch("/api/shopping-list");
+        const data = await res.json();
+        if (data.ok) {
+          latestShoppingData = data;
+          const checkedSet = new Set(data.checked || []);
+          let html = `
+            <div style="background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 12px;">
+              <div style="font-weight: 800; font-size: 13px; color: var(--primary); display: flex; align-items: center; gap: 6px;">
+                <span>📅</span> <span>Compra para la Semana en Curso</span>
+              </div>
+              <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4;">
+                Estos son los alimentos necesarios para cocinar todas las comidas en casa de esta semana (7 desayunos, 2 almuerzos de finde y 7 cenas). Cómpralos para poder preparar y asegurar tu menú semanal completo.
+              </p>
+            </div>
+
+            <div class="shop-summary-bar">
+              <span>🛒 <b>${data.to_buy_count || 0}</b> por comprar</span>
+              <span style="color: var(--primary);">✅ <b>${data.covered_by_pantry_count || 0}</b> en despensa</span>
+              <span style="color: var(--text-muted);">🍽️ <b>16</b> comidas cubiertas</span>
+            </div>
+
+            <div style="display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap;">
+              <button class="btn-subtle" onclick="checkAllShopping(true)" style="font-size: 11px; padding: 5px 10px;">
+                ☑️ Marcar todos
+              </button>
+              <button class="btn-subtle" onclick="checkAllShopping(false)" style="font-size: 11px; padding: 5px 10px;">
+                ☐ Desmarcar
+              </button>
+              <button class="btn-subtle" onclick="copyShoppingList()" style="font-size: 11px; padding: 5px 10px;" title="Copiar lista con casillas al portapapeles">
+                📋 Copiar Lista
+              </button>
+              <button class="btn-subtle" onclick="shareShoppingListWhatsApp()" style="font-size: 11px; padding: 5px 10px; background: rgba(37, 211, 102, 0.12); color: #16a34a; border-color: rgba(37, 211, 102, 0.35);" title="Compartir directamente por WhatsApp">
+                💬 WhatsApp
+              </button>
+              <button class="btn-subtle" onclick="generateMenuFromCurrentShopping()" style="font-size: 11px; padding: 5px 10px; background: rgba(59, 130, 246, 0.08); color: #3b82f6; border-color: rgba(59, 130, 246, 0.3);">
+                ✨ Generar Menú
+              </button>
+            </div>
+          `;
+
+          if (data.checked && data.checked.length > 0) {
+            html += `
+              <div style="margin-bottom: 12px;">
+                <button class="btn-action-primary" onclick="transferCheckedShoppingToPantry()" style="background: var(--primary); padding: 9px 12px; font-size: 12px;">
+                  📥 Pasar ${data.checked.length} comprados a mi Despensa y Actualizar Menú
+                </button>
+              </div>
+            `;
+          }
+
+          const toBuy = data.to_buy || {};
+          const catEntries = Object.entries(toBuy);
+
+          if (catEntries.length === 0) {
+            html += `
+              <div class="card" style="text-align: center; padding: 18px; margin: 10px 0;">
+                <p style="font-size: 16px; font-weight: 800; color: var(--primary);">🎉 ¡Tienes todos los ingredientes de la semana!</p>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                  Tu despensa cubre el 100% de las 16 comidas de la semana en curso. ¡Todo listo para cocinar!
+                </p>
+                <button class="btn-action-primary" onclick="generateMenuFromCurrentShopping()" style="margin-top: 12px; font-size: 12px;">
+                  🔄 Generar / Confirmar Menú con mi Despensa
+                </button>
+              </div>
+            `;
+          } else {
+            for (const [cat, items] of catEntries) {
+              html += `<div class="shop-cat-title">${cat}</div>`;
+              items.forEach(item => {
+                const isChecked = checkedSet.has(item);
+                const safeItem = item.replace(/"/g, "&quot;");
+                html += `
+                  <div class="shop-item-row ${isChecked ? 'checked' : ''}" onclick="toggleShoppingItem(this.getAttribute('data-item'))" data-item="${safeItem}">
+                    <span class="shop-check-box">${isChecked ? '☑' : '☐'}</span>
+                    <span>${item}</span>
+                  </div>
+                `;
+              });
+            }
+          }
+
+          if (data.already_in_pantry && data.already_in_pantry.length > 0) {
+            html += `
+              <div style="margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--card-border);">
+                <div style="font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">
+                  ✅ Ya tienes en tu despensa (no comprar):
+                </div>
+                <div class="pantry-grid">
+                  ${data.already_in_pantry.map(i => `<span class="pantry-chip" style="opacity: 0.85;"><span>✓ ${i}</span></span>`).join("")}
+                </div>
+              </div>
+            `;
+          }
+
+          cont.innerHTML = html;
+        }
+      } catch (err) {
+        cont.innerHTML = "<p style='color: var(--danger);'>Error cargando lista de la compra.</p>";
+      }
+    }
+
+    async function toggleShoppingItem(item) {
+      try {
+        const res = await fetch("/api/shopping-list/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item: item })
+        });
+        const data = await res.json();
+        if (data.ok) await openShoppingModal();
+      } catch (err) {
+        console.error("Error toggle shopping:", err);
+      }
+    }
+
+    async function checkAllShopping(check) {
+      try {
+        const res = await fetch("/api/shopping-list/check-all", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ check: check })
+        });
+        const data = await res.json();
+        if (data.ok) await openShoppingModal();
+      } catch (err) {
+        console.error("Error check all:", err);
+      }
+    }
+
+    async function transferCheckedShoppingToPantry() {
+      try {
+        const res = await fetch("/api/shopping-list/transfer-to-pantry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ adapt_menu: true })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          await loadPlan();
+          alert(`✅ Se han transferido ${data.added_count} productos a tu despensa y tu menú semanal se ha adaptado automáticamente para elaborarse con esta compra.`);
+          await openShoppingModal();
+        }
+      } catch (err) {
+        alert("Error transfiriendo productos: " + err);
+      }
+    }
+
+    async function generateMenuFromCurrentShopping() {
+      if (!confirm("¿Deseas generar/adaptar el menú semanal para que se elabore exactamente con los alimentos de tu despensa y compra?")) {
+        return;
+      }
+      try {
+        const res = await fetch("/api/pantry/adapt-plan", { method: "POST" });
+        const data = await res.json();
+        if (data.ok) {
+          closeModal("modal-shopping");
+          await loadPlan();
+          alert(`🥑 ¡Menú semanal coordinado con tu compra!\n\nSe han asegurado tus alimentos en ${data.pantry_used_count || 0} comidas de la semana.`);
+        }
+      } catch (err) {
+        alert("Error adaptando menú: " + err);
+      }
+    }
+
+    // --- COMPARTIR Y COPIAR LISTA DE LA COMPRA (WHATSAPP & PORTAPAPELES) ---
+    let latestShoppingData = null;
+
+    function formatShoppingListText(data) {
+      if (!data || !data.to_buy) return "";
+      const checkedSet = new Set(data.checked || []);
+      let lines = ["🛒 *Lista de la Compra NutriFit Semanal:*", ""];
+
+      const entries = Object.entries(data.to_buy);
+      if (entries.length === 0) {
+        lines.push("✅ ¡Despensa completa! No necesitas comprar nada esta semana.");
+      } else {
+        for (const [cat, items] of entries) {
+          lines.push(`*${cat}:*`);
+          items.forEach(item => {
+            const isChecked = checkedSet.has(item);
+            lines.push(`${isChecked ? "✓ [x]" : "☐ [ ]"} ${item}`);
+          });
+          lines.push("");
+        }
+      }
+
+      if (data.already_in_pantry && data.already_in_pantry.length > 0) {
+        lines.push(`_Ya en despensa (${data.already_in_pantry.length}):_ ${data.already_in_pantry.join(", ")}`);
+        lines.push("");
+      }
+
+      lines.push("🥑 _NutriFit AI - Dieta sencilla y alta en proteína_");
+      return lines.join("\n");
+    }
+
+    async function copyShoppingList() {
+      if (!latestShoppingData) return;
+      const text = formatShoppingListText(latestShoppingData);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("¡Lista copiada al portapapeles! Lista para pegar en Notas o WhatsApp.", "📋");
+      } catch (err) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+        showToast("¡Lista copiada al portapapeles!", "📋");
+      }
+    }
+
+    function shareShoppingListWhatsApp() {
+      if (!latestShoppingData) return;
+      const text = formatShoppingListText(latestShoppingData);
+      const encoded = encodeURIComponent(text);
+      const whatsappUrl = `https://api.whatsapp.com/send?text=${encoded}`;
+      window.open(whatsappUrl, "_blank");
+    }
+
+    function showToast(msg, icon = "✅") {
+      const existing = document.querySelector(".app-toast");
+      if (existing) existing.remove();
+
+      const toast = document.createElement("div");
+      toast.className = "midnight-toast app-toast";
+      toast.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:18px;">${icon}</span>
+          <span style="font-size:13px; font-weight:600;">${msg}</span>
+        </div>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translate(-50%, -20px)";
+        setTimeout(() => toast.remove(), 400);
+      }, 3500);
+    }
+
+    async function regenerateWeeklyMenuPrompt() {
+      if (!confirm("¿Deseas generar un nuevo plan semanal para la semana en curso (con IA y adaptado a tu despensa)? Se actualizará también la lista de la compra necesaria.")) {
+        return;
+      }
+      try {
+        const res = await fetch("/api/plan/generate?use_ai=true", { method: "POST" });
+        const data = await res.json();
+        if (data.ok) {
+          await loadPlan();
+          alert("✨ ¡Nuevo menú semanal generado con éxito! Consulta en 'Lista Compra' los alimentos necesarios para prepararlo.");
+        }
+      } catch (err) {
+        alert("Error generando menú semanal: " + err);
+      }
+    }
+
+    // --- GIMNASIO ---
+    async function loadWorkouts() {
+      try {
+        const res = await fetch("/api/workouts");
+        const data = await res.json();
+        if (data.ok && data.workouts) {
+          appWorkouts = data.workouts;
+          renderWorkouts();
+        }
+      } catch (err) {
+        console.error("Error workouts:", err);
+      }
+    }
+
+    function renderWorkouts() {
+      if (!appWorkouts || !appWorkouts.days) return;
+      const todayId = getTodayDayId();
+      const todayWorkout = appWorkouts.days.find(d => d.id === todayId) || appWorkouts.days[0];
+
+      const todayEl = document.getElementById("today-gym-container");
+      const gymBadge = document.getElementById("today-gym-badge");
+      if (gymBadge && todayWorkout) {
+        gymBadge.textContent = `${todayWorkout.day_name} • 5 días / sem`;
+      }
+      const isCompleted = todayWorkout.completed || false;
+      todayEl.innerHTML = `
+        <div style="font-weight: 800; font-size: 15px; margin-bottom: 4px;">
+          ${todayWorkout.type}
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
+          ${todayWorkout.overview || ''}
+        </p>
+        <ul class="gym-exercise-list">
+          ${(todayWorkout.exercises || []).map(ex => `
+            <li class="gym-exercise-item">
+              <div class="gym-ex-header">
+                <span class="gym-ex-name">${ex.name}</span>
+                <div class="gym-ex-badges">
+                  <span class="gym-ex-pill">${ex.sets > 1 ? `${ex.sets} series de ${ex.reps} reps` : ex.reps}</span>
+                  ${ex.rest_sec ? `<span class="gym-ex-rest">⏱️ ${ex.rest_sec}s descanso</span>` : ''}
+                </div>
+              </div>
+              ${ex.tips ? `
+                <div class="gym-ex-tip">
+                  <span>💡</span>
+                  <span>${ex.tips}</span>
+                </div>
+              ` : ''}
+            </li>
+          `).join("")}
+        </ul>
+        <button class="btn-gym-complete ${isCompleted ? 'active' : ''}" onclick="toggleGymDay('${todayWorkout.id}')">
+          <span>${isCompleted ? '✅ Entrenamiento Completado' : 'Marcar como Completado'}</span>
+        </button>
+      `;
+
+      const allEl = document.getElementById("gym-days-list");
+      allEl.innerHTML = appWorkouts.days.map(d => {
+        const catClass = d.category === "musculacion" ? "cat-musculacion" : (d.category === "cardio" ? "cat-cardio" : "cat-descanso");
+        const catLabel = d.category === "musculacion" ? "Fuerza" : (d.category === "cardio" ? "Cardio" : "Descanso");
+        const done = d.completed || false;
+
+        return `
+          <div class="gym-day-card ${done ? 'completed' : ''}">
+            <div class="gym-day-header">
+              <span class="gym-day-title">${d.day_name}: ${d.type}</span>
+              <span class="gym-day-category ${catClass}">${catLabel}</span>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">
+              ${d.overview || ''}
+            </p>
+            <ul class="gym-exercise-list">
+              ${(d.exercises || []).map(ex => `
+                <li class="gym-exercise-item">
+                  <div class="gym-ex-header">
+                    <span class="gym-ex-name">${ex.name}</span>
+                    <div class="gym-ex-badges">
+                      <span class="gym-ex-pill">${ex.sets > 1 ? `${ex.sets} series de ${ex.reps} reps` : ex.reps}</span>
+                      ${ex.rest_sec ? `<span class="gym-ex-rest">⏱️ ${ex.rest_sec}s descanso</span>` : ''}
+                    </div>
+                  </div>
+                  ${ex.tips ? `
+                    <div class="gym-ex-tip">
+                      <span>💡</span>
+                      <span>${ex.tips}</span>
+                    </div>
+                  ` : ''}
+                </li>
+              `).join("")}
+            </ul>
+            <button class="btn-gym-complete ${done ? 'active' : ''}" onclick="toggleGymDay('${d.id}')">
+              <span>${done ? '✅ Día Completado' : 'Marcar como Hecho'}</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleGymDay(dayId) {
+      try {
+        const res = await fetch("/api/workouts/toggle-day", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ day_id: dayId })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          appWorkouts = data.workouts;
+          renderWorkouts();
+          loadWeeklyStreak();
+        }
+      } catch (err) {
+        console.error("Error toggle gym:", err);
+      }
+    }
+
+    // --- BÁSCULA ---
+    async function loadWeightHistory() {
+      try {
+        const res = await fetch("/api/weight/history");
+        const data = await res.json();
+        if (data.ok) {
+          const mondayBanner = document.getElementById("monday-banner");
+          if (data.is_today_monday) mondayBanner.style.display = "flex";
+          else mondayBanner.style.display = "none";
+
+          document.getElementById("scale-init-weight").textContent = `${data.initial_weight} kg`;
+          document.getElementById("scale-curr-weight").textContent = `${data.current_weight} kg`;
+
+          const diff = data.lost_kg;
+          const diffStr = diff >= 0 ? `-${diff} kg` : `+${Math.abs(diff)} kg`;
+          document.getElementById("scale-diff-weight").textContent = diffStr;
+
+          renderWeightHistory(data.history || [], data.initial_weight);
+        }
+      } catch (err) {
+        console.error("Error historial peso:", err);
+      }
+    }
+
+    function renderWeightHistory(history, initW) {
+      const el = document.getElementById("weight-history-container");
+      if (!history.length) {
+        el.innerHTML = "<p style='font-size: 13px; color: var(--text-muted);'>Aún no hay pesajes registrados.</p>";
+        return;
+      }
+
+      el.innerHTML = history.map((item, idx) => {
+        const diffPrevStr = item.diff_prev !== 0 ? (item.diff_prev > 0 ? `+${item.diff_prev} kg` : `${item.diff_prev} kg`) : "0.0 kg";
+        const diffClass = item.diff_prev <= 0 ? "diff-down" : "diff-up";
+
+        return `
+          <div class="weight-entry">
+            <div class="entry-date">
+              <span>${item.date}</span>
+              ${item.is_initial ? `<span class="badge badge-primary">Inicial</span>` : (item.is_monday ? `<span class="badge badge-accent">Lunes</span>` : '')}
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="entry-weight">${item.weight} kg</span>
+              ${!item.is_initial ? `<span class="entry-diff ${diffClass}">${diffPrevStr}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function submitWeightLog() {
+      const input = document.getElementById("scale-weight-input");
+      const val = parseFloat(input.value);
+      if (!val || val <= 30 || val >= 300) {
+        alert("Introduce un peso válido en kg (ej: 82.5)");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/weight/log", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ weight: val })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          input.value = "";
+          alert("¡Peso guardado correctamente en la báscula!");
+          await loadWeightHistory();
+          await loadProfile();
+        }
+      } catch (err) {
+        alert("Error guardando peso: " + err);
+      }
+    }
+
+    // --- MINI-RACHA SEMANAL (7 PUNTOS COMPACTOS L-D) ---
+    let appStreakData = null;
+
+    async function loadWeeklyStreak() {
+      try {
+        const res = await fetch("/api/progress/streak");
+        const data = await res.json();
+        if (data.ok) {
+          appStreakData = data;
+          renderWeeklyStreak(data);
+        }
+      } catch (err) {
+        console.error("Error cargando racha semanal:", err);
+      }
+    }
+
+    function renderWeeklyStreak(data) {
+      const container = document.getElementById("week-streak-container");
+      const badge = document.getElementById("week-streak-badge");
+      if (!container || !data) return;
+
+      if (badge) {
+        badge.textContent = `${data.completed_days_count}/${data.total_days_evaluated} días 🔥`;
+      }
+
+      container.innerHTML = (data.days || []).map((d, idx) => {
+        let content = d.day_letter;
+        let subDots = "";
+
+        if (d.water_done) subDots += "💧";
+        if (d.workout_done) subDots += (d.is_rest ? "🛌" : "🏋️");
+
+        if (d.day_status === "completed") {
+          content = "✓";
+        }
+
+        return `
+          <div class="streak-day-col" onclick="showStreakDayDetail(${idx})" title="${d.day_name}: toca para ver detalles">
+            <span class="streak-day-label">${d.day_letter}</span>
+            <div class="streak-bubble ${d.day_status}">
+              ${content}
+            </div>
+            <div class="streak-sub-dots">
+              ${subDots || (d.is_future ? '·' : '')}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function showStreakDayDetail(index) {
+      if (!appStreakData || !appStreakData.days || !appStreakData.days[index]) return;
+      const d = appStreakData.days[index];
+      const tooltip = document.getElementById("streak-tooltip-box");
+      if (!tooltip) return;
+
+      const waterStatus = d.water_done
+        ? `💧 <b>${(d.water_ml / 1000).toFixed(1)}L</b> (${d.water_pct}%) ✅`
+        : `💧 <b>${(d.water_ml / 1000).toFixed(1)}L</b> (${d.water_pct}%)`;
+
+      const gymStatus = d.is_rest
+        ? `🛌 ${d.workout_type}`
+        : (d.workout_done ? `🏋️ ${d.workout_type} ✅` : `🏋️ ${d.workout_type} (Pendiente)`);
+
+      tooltip.innerHTML = `
+        <div style="font-weight: 800; color: var(--primary); margin-bottom: 2px;">
+          ${d.day_name} (${d.date})${d.is_today ? ' • <b>Hoy</b>' : ''}
+        </div>
+        <div>${waterStatus} • ${gymStatus}</div>
+      `;
+      tooltip.style.display = "block";
+    }
+
+    // --- COACH IA CHAT (GEMINI FLASH) ---
+    async function loadCoachHistory() {
+      try {
+        const res = await fetch("/api/coach/history");
+        const data = await res.json();
+        const box = document.getElementById("chat-messages-box");
+        if (!box) return;
+        box.innerHTML = "";
+
+        if (data.ok && data.messages && data.messages.length > 0) {
+          data.messages.forEach(msg => {
+            appendChatMessage(msg.sender, msg.text, false);
+          });
+          box.scrollTop = box.scrollHeight;
+        } else {
+          const welcome = document.createElement("div");
+          welcome.className = "msg-bubble msg-coach";
+          welcome.innerHTML = "¡Hola! Soy tu <b>Coach IA</b> impulsado por Gemini Flash. Pregúntame cualquier duda sobre alimentos, qué pedir en el almuerzo del trabajo o cómo adaptar tus ejercicios de gimnasio.";
+          box.appendChild(welcome);
+        }
+      } catch (err) {
+        console.error("Error cargando historial de coach:", err);
+      }
+    }
+
+    async function clearCoachChatUI() {
+      if (!confirm("¿Deseas vaciar el historial de conversación con el Coach IA?")) return;
+      try {
+        await fetch("/api/coach/history", { method: "DELETE" });
+        const box = document.getElementById("chat-messages-box");
+        if (box) {
+          box.innerHTML = `
+            <div class="msg-bubble msg-coach">
+              ¡Hola! Historial de conversación reiniciado. Pregúntame lo que necesites sobre alimentos o ejercicios.
+            </div>
+          `;
+        }
+      } catch (err) {
+        alert("Error al limpiar chat: " + err);
+      }
+    }
+
+    function askQuickCoach(text) {
+      document.getElementById("coach-user-input").value = text;
+      handleCoachSubmit(new Event("submit"));
+    }
+
+    async function handleCoachSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("coach-user-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      appendChatMessage("user", text);
+
+      const thinkingId = appendChatMessage("coach", "⏳ Coach IA pensando...");
+
+      try {
+        const res = await fetch("/api/coach/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        const thinkingBubble = document.getElementById(thinkingId);
+        if (data.ok && data.reply) {
+          thinkingBubble.innerHTML = data.reply.replace(/\n/g, "<br>");
+        } else {
+          thinkingBubble.textContent = "Error al recibir respuesta del Coach IA.";
+        }
+      } catch (err) {
+        const thinkingBubble = document.getElementById(thinkingId);
+        thinkingBubble.textContent = "Error de conexión con el Coach IA: " + err;
+      }
+    }
+
+    function appendChatMessage(sender, text, shouldScroll = true) {
+      const box = document.getElementById("chat-messages-box");
+      const bubble = document.createElement("div");
+      const id = "msg-" + Date.now() + "-" + Math.random().toString(36).substr(2, 4);
+      bubble.id = id;
+      bubble.className = `msg-bubble ${sender === 'user' ? 'msg-user' : 'msg-coach'}`;
+      bubble.innerHTML = text.replace(/\n/g, "<br>");
+      box.appendChild(bubble);
+      if (shouldScroll) {
+        box.scrollTop = box.scrollHeight;
+      }
+      return id;
+    }
+
+    // --- RESET GENERAL (EMPEZAR DE CERO) ---
+    async function confirmResetAllData() {
+      const keepKey = document.getElementById("reset-keep-key") ? document.getElementById("reset-keep-key").checked : true;
+      const msg = "¿Estás seguro de que deseas resetear TODOS los datos de la aplicación?\n\n" +
+                  "Se borrarán:\n" +
+                  "• Tu perfil y cálculos metabólicos\n" +
+                  "• Tu menú semanal personalizado\n" +
+                  "• Los alimentos de tu despensa y nevera\n" +
+                  "• Tu lista de la compra y checks de comprados\n" +
+                  "• Tu registro de entrenamientos y marcas de peso\n" +
+                  "• Tu historial de báscula y seguimiento de agua\n" +
+                  "• Tu conversación con el Coach IA\n\n" +
+                  (keepKey ? "(Se conservará tu API Key de Gemini)\n\n" : "(Se borrará también tu API Key de Gemini)\n\n") +
+                  "¿Deseas continuar?";
+
+      if (!confirm(msg)) return;
+
+      if (!confirm("⚠️ Confirmación final: Pulsa ACEPTAR para formatear todos los datos de NutriFit AI y reiniciar la aplicación desde cero.")) {
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/reset-all", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ keep_gemini_key: keepKey })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          alert("✅ Todos los datos han sido reseteados correctamente. La aplicación comenzará limpia desde cero.");
+          localStorage.clear();
+          window.location.reload();
+        } else {
+          alert("Error al resetear datos: " + (data.error || "Inténtalo de nuevo"));
+        }
+      } catch (err) {
+        alert("Error de conexión al resetear: " + err);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>

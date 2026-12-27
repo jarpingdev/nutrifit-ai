@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.env
+data/*.json
+*.sqlite3
+.DS_Store
+*.log
+.stfolder/
+.stignore
+config/config.json
+config/oracle_config.json

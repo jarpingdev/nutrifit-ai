@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Script de control para NutriFit AI (Local & Remoto)
+
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+cd "$DIR"
+
+ACTION="${1:-run}"
+
+case "$ACTION" in
+    sync)
+        ./sync.py all
+        ;;
+    push)
+        ./sync.py push
+        ;;
+    push-code)
+        ./sync.py push-code
+        ;;
+    pull)
+        ./sync.py pull
+        ;;
+    status)
+        ./sync.py status
+        ;;
+    restart)
+        ./sync.py restart
+        ;;
+    run|start|"")
+        if [ ! -d ".venv" ]; then
+            echo "⚙️ Creando entorno virtual..."
+            python3 -m venv .venv
+            .venv/bin/pip install -r requirements.txt
+        fi
+
+        PORT="${PORT:-8501}"
+        HOST="${HOST:-0.0.0.0}"
+
+        echo "🥑 Iniciando NutriFit AI (Modo Local)..."
+        echo "💻 Acceso local: http://localhost:${PORT}"
+        echo "Para detener la aplicación presiona CTRL+C"
+        echo ""
+
+        .venv/bin/uvicorn server:app --host "$HOST" --port "$PORT" --reload
+        ;;
+    *)
+        echo "Uso: ./nutrifit [run|sync|push|pull|status|restart]"
+        echo "  run        Inicia el servidor local en el Mac (por defecto)"
+        echo "  sync       Sincroniza código y datos con el servidor Ubuntu"
+        echo "  push       Sube los datos de seguimiento locales a Ubuntu"
+        echo "  pull       Descarga los registros (peso, comidas, agua) de Ubuntu al Mac"
+        echo "  status     Comprueba si el contenedor en Ubuntu está funcionando"
+        echo "  restart    Reinicia el contenedor de NutriFit en el servidor Ubuntu"
+        ;;
+esac

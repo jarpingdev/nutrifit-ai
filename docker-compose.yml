@@ -1,0 +1,15 @@
+services:
+  nutrifit:
+    build: .
+    container_name: nutrifit-web
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8501}:8501"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TZ=Europe/Madrid
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
